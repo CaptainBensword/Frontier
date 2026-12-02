@@ -48,7 +48,7 @@ button{border:0;cursor:pointer;font:inherit}
 </style>
 </head>
 <body>
-<canvas id="game" aria-label="Top-down arcade driving game"></canvas>
+<canvas id="game" aria-label="Top-down arcade driving and on-foot arcade game"></canvas>
 <div class="hud">
   <div class="top">
     <div class="brand"><div class="mark">F</div><div><strong>FRONTIER ARCADE</strong><small>BLOCK BASH</small></div></div>
@@ -58,7 +58,7 @@ button{border:0;cursor:pointer;font:inherit}
     </div>
   </div>
   <div class="bottom">
-    <div class="tip"><b>WASD</b> drive &nbsp;·&nbsp; <b>SPACE</b> boost &nbsp;·&nbsp; <b>R</b> restart</div>
+    <div class="tip"><b>WASD</b> move / drive &nbsp;·&nbsp; <b>E</b> enter / exit &nbsp;·&nbsp; <b>F</b> punch &nbsp;·&nbsp; <b>SPACE</b> turbo</div>
     <div class="combo" id="combo">x2 <small>SMASH STREAK</small></div>
   </div>
 </div>
@@ -66,9 +66,9 @@ button{border:0;cursor:pointer;font:inherit}
   <div class="panel">
     <div class="kicker">FRONTIER ARCADE — 001</div>
     <h1>BLOCK<br><em>BASH.</em></h1>
-    <div class="desc" id="desc">A tiny city. One very sturdy car. Sixty seconds to turn the street furniture into confetti.</div>
+    <div class="desc" id="desc">A tiny city, a very sturdy car, and a whole town wandering around. Drive, hop out, and make a little arcade chaos.</div>
     <div class="controls">
-      <div class="key">W <small>ACCELERATE</small></div><div class="key">A <small>TURN LEFT</small></div><div class="key">S <small>REVERSE</small></div><div class="key">D <small>TURN RIGHT</small></div>
+      <div class="key">W / S <small>MOVE</small></div><div class="key">A / D <small>STEER</small></div><div class="key">E <small>ENTER / EXIT</small></div><div class="key">F <small>PUNCH</small></div>
     </div>
     <div class="actions"><button class="start" id="start">START SMASHING →</button><span class="note">SPACE = TURBO · R = NEW RUN</span></div>
     <div class="endscore" id="endScore"></div>
@@ -83,11 +83,13 @@ let W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,2);
 function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);canvas.style.width=W+'px';canvas.style.height=H+'px';}
 addEventListener('resize',resize);resize();
 const world={w:2200,h:1600};
-const keys={};
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['w','a','s','d',' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();keys[k]=true;if(k==='r'&&mode!=='ready')reset(true);});
+const keys={},pressed={};
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['w','a','s','d',' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(!keys[k])pressed[k]=true;keys[k]=true;if(k==='r'&&mode!=='ready')reset(true);});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-let mode='ready',score=0,time=60,elapsed=0,combo=0,comboClock=0,shake=0,hitStop=0,boost=100;
+let mode='ready',score=0,time=60,elapsed=0,combo=0,comboClock=0,shake=0,hitStop=0,boost=100,inCar=true;
 const car={x:1100,y:805,a:-Math.PI/2,vx:0,vy:0};
+const player={x:1058,y:845,a:-Math.PI/2,vx:0,vy:0,walk:0,punch:0,punchCooldown:0,punchDone:false};
+let pedestrians=[];
 const camera={x:0,y:0};
 let props=[],particles=[],bits=[],debris=[],last=0,toast=0;
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -105,6 +107,8 @@ const spots=[
 ];
 function addProp(x,y,kind){const k=propKinds[kind??Math.floor(Math.random()*propKinds.length)];props.push({x,y,name:k[0],r:k[1],value:k[2],color:k[3],kind:propKinds.indexOf(k),rot:rnd(-.18,.18),id:Math.random()});}
 function seedProps(){props=[];spots.forEach((p,i)=>addProp(p[0],p[1],i%propKinds.length));}
+const pedSpawns=[[710,640],[805,640],[1220,640],[1260,1015],[700,1025],[850,520],[1210,520],[1850,520],[1850,1020],[690,1080],[1210,1080],[900,1080],[1930,1040],[740,520]];
+function seedPeople(){pedestrians=pedSpawns.map((p,i)=>({x:p[0],y:p[1],homeX:p[0],homeY:p[1],a:rnd(0,Math.PI*2),speed:rnd(13,28),change:rnd(.5,2),stun:0,vx:0,vy:0,color:['#668d83','#d28a58','#778bb0','#bcaa69','#9a7b9c'][i%5],id:i}));}
 const buildings=[
  {x:80,y:75,w:560,h:420,name:'CORNER MARKET',c:'#b5a68d'},
  {x:1290,y:75,w:520,h:420,name:'MOTOR INN',c:'#9b9c91'},
@@ -204,6 +208,27 @@ function drawCar(){
  ctx.fillStyle='#ffffff50';ctx.fillRect(-18,-10,25,2);
  ctx.restore();
 }
+function drawPerson(p,isPlayer=false){
+ ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(-1,8,12,6,0,0,Math.PI*2);ctx.fill();
+ // little arcade pedestrian: head, jacket, shoes, and a readable facing direction
+ ctx.fillStyle='#303536';ctx.fillRect(-10,-9,6,5);ctx.fillRect(-10,5,6,5);
+ roundRect(ctx,-8,-8,16,17,5,isPlayer?'#c75d43':p.color,'#343b38');
+ ctx.fillStyle=isPlayer?'#f0c59e':'#e7c5a2';ctx.beginPath();ctx.arc(10,0,6.5,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#4b3932';ctx.beginPath();ctx.arc(11,-2,6,Math.PI,Math.PI*2);ctx.fill();
+ ctx.strokeStyle=isPlayer?'#e9b18b':'#e3bb9c';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(6,-10);ctx.stroke();
+ if(isPlayer&&p.punch>0){const reach=1+(1-p.punch/.25)*21;ctx.strokeStyle='#f0c59e';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(3,-7);ctx.lineTo(12+reach,-7);ctx.stroke();ctx.fillStyle='#fff0c7';ctx.beginPath();ctx.arc(14+reach,-7,5,0,Math.PI*2);ctx.fill();}
+ if(!isPlayer&&p.stun>0){ctx.fillStyle='#ffdf7d';ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillText('✦',0,-20);ctx.fillText('✦',13,-16);}
+ ctx.restore();
+}
+function bumpPed(p,vx,vy){if(p.stun>0)return;p.stun=1.25;const mag=Math.hypot(vx,vy)||1;p.vx=(vx/mag)*165;p.vy=(vy/mag)*165;burst(p.x,p.y,'#ffd36c',.65);shake=Math.min(12,shake+2);}
+function addPoints(n){score+=n;scoreEl.textContent=String(score).padStart(5,'0');toast=.45;}
+function toggleCar(){
+ if(inCar){player.x=car.x-Math.sin(car.a)*43;player.y=car.y+Math.cos(car.a)*43;player.a=car.a;player.vx=player.vy=0;car.vx=car.vy=0;inCar=false;}
+ else if(Math.hypot(player.x-car.x,player.y-car.y)<78){inCar=true;car.vx=car.vy=0;}
+}
+function punch(){
+ if(inCar||player.punchCooldown>0)return;player.punch=.25;player.punchCooldown=.42;player.punchDone=false;smashSound(.75);
+} 
 function burst(x,y,color,power=1){
  for(let i=0;i<18;i++){const a=rnd(0,Math.PI*2),s=rnd(70,260)*power;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(.35,.8),max:.8,r:rnd(2,5),color,spin:rnd(-8,8),angle:rnd(0,7)})}
  for(let i=0;i<7;i++){const a=rnd(0,Math.PI*2),s=rnd(45,150)*power;bits.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(.5,1.05),color,angle:rnd(0,7),spin:rnd(-10,10),size:rnd(5,10)})}
@@ -225,7 +250,7 @@ function smashSound(intensity=1){
 }
 function reset(start=false){
  score=0;time=60;elapsed=0;combo=0;comboClock=0;shake=0;hitStop=0;boost=100;particles=[];bits=[];debris=[];
- car.x=1100;car.y=805;car.a=-Math.PI/2;car.vx=0;car.vy=0;camera.x=car.x-W/2;camera.y=car.y-H/2;seedProps();
+ car.x=1100;car.y=805;car.a=-Math.PI/2;car.vx=0;car.vy=0;inCar=true;player.x=1058;player.y=845;player.a=-Math.PI/2;player.vx=player.vy=0;player.punch=player.punchCooldown=0;camera.x=car.x-W/2;camera.y=car.y-H/2;seedProps();seedPeople();
  scoreEl.textContent='00000';timeEl.textContent='60';comboEl.classList.remove('show');
  if(start){mode='play';overlay.classList.add('hidden');descEl.textContent='';endEl.textContent='';}
  else{mode='ready';overlay.classList.remove('hidden');}
@@ -242,31 +267,67 @@ function update(dt){
    elapsed+=dt;time=Math.max(0,60-elapsed);timeEl.textContent=String(Math.ceil(time)).padStart(2,'0');
    if(time<=0){mode='over';overlay.classList.remove('hidden');descEl.textContent='The streets are quiet again. Nice work.';startBtn.textContent='PLAY AGAIN →';endEl.textContent='FINAL SCORE  '+score.toLocaleString();return}
    if(comboClock>0){comboClock-=dt;if(comboClock<=0){combo=0;comboEl.classList.remove('show')}}
-   const up=keys.w||keys.arrowup,down=keys.s||keys.arrowdown,left=keys.a||keys.arrowleft,right=keys.d||keys.arrowright,boosting=keys[' ']&&boost>0;
-   const forward=car.vx*Math.cos(car.a)+car.vy*Math.sin(car.a);
-   const steering=(right?1:0)-(left?1:0);
-   const turnRate=2.8*(.28+Math.min(1,Math.abs(forward)/210));
-   car.a+=steering*turnRate*dt*(forward< -20?-1:1);
-   const accel=boosting?830:510;
-   if(up){car.vx+=Math.cos(car.a)*accel*dt;car.vy+=Math.sin(car.a)*accel*dt}
-   if(down){car.vx-=Math.cos(car.a)*370*dt;car.vy-=Math.sin(car.a)*370*dt}
-   if(boosting){boost=Math.max(0,boost-38*dt)}else{boost=Math.min(100,boost+18*dt)}
-   const drag=Math.pow(up||down?.992:.965,dt*60);
-   car.vx*=drag;car.vy*=drag;
-   const max=boosting?560:390,spd=Math.hypot(car.vx,car.vy);
-   if(spd>max){car.vx*=max/spd;car.vy*=max/spd}
-   car.x+=car.vx*dt;car.y+=car.vy*dt;
-   // hard edges
-   const r=21;
-   if(car.x<r||car.x>world.w-r){car.x=clamp(car.x,r,world.w-r);car.vx*=-.45}
-   if(car.y<r||car.y>world.h-r){car.y=clamp(car.y,r,world.h-r);car.vy*=-.45}
-   // building collision
-   for(const b of buildings){if(rectHit(car.x,car.y,r,b)){const cx=clamp(car.x,b.x,b.x+b.w),cy=clamp(car.y,b.y,b.y+b.h),dx=car.x-cx,dy=car.y-cy;if(Math.abs(dx)>Math.abs(dy)){car.x=cx+Math.sign(dx||1)*(r+1);car.vx*=-.35}else{car.y=cy+Math.sign(dy||1)*(r+1);car.vy*=-.35}}}
-   const speed=Math.hypot(car.vx,car.vy);
-   if(speed>100){for(let i=props.length-1;i>=0;i--){const p=props[i],d=Math.hypot(car.x-p.x,car.y-p.y);if(d<r+p.r*.72){if(speed>90){smash(p,i,speed);const nx=(car.x-p.x)/(d||1),ny=(car.y-p.y)/(d||1);car.vx+=nx*45;car.vy+=ny*45;break}}}}
-   if(props.length<spots.length-5&&Math.random()<dt*.65){for(let tries=0;tries<8;tries++){const s=spots[Math.floor(Math.random()*spots.length)];if(Math.hypot(car.x-s[0],car.y-s[1])>190&&!props.some(p=>Math.hypot(p.x-s[0],p.y-s[1])<42)){addProp(s[0],s[1]);break}}}
-   camera.x+=(clamp(car.x-W/2,0,world.w-W)-camera.x)*Math.min(1,dt*5);
-   camera.y+=(clamp(car.y-H/2,0,world.h-H)-camera.y)*Math.min(1,dt*5);
+   if(pressed.e){toggleCar();pressed.e=false;}
+   if(pressed.f){punch();pressed.f=false;}
+   const up=keys.w||keys.arrowup,down=keys.s||keys.arrowdown,left=keys.a||keys.arrowleft,right=keys.d||keys.arrowright;
+   if(inCar){
+     const boosting=keys[' ']&&boost>0;
+     const forward=car.vx*Math.cos(car.a)+car.vy*Math.sin(car.a);
+     const steering=(right?1:0)-(left?1:0);
+     // Responsive arcade steering: it still turns while standing still.
+     const speedBefore=Math.hypot(car.vx,car.vy);
+     car.a+=steering*(3.5+Math.min(.9,speedBefore/420))*dt*(forward< -18?-1:1);
+     const accel=boosting?900:640;
+     if(up){car.vx+=Math.cos(car.a)*accel*dt;car.vy+=Math.sin(car.a)*accel*dt;}
+     if(down){car.vx-=Math.cos(car.a)*430*dt;car.vy-=Math.sin(car.a)*430*dt;}
+     if(boosting){boost=Math.max(0,boost-38*dt);}else{boost=Math.min(100,boost+22*dt);}
+     // Strong lateral grip prevents the old ice-skating drift.
+     const fwd=car.vx*Math.cos(car.a)+car.vy*Math.sin(car.a);
+     const side=-car.vx*Math.sin(car.a)+car.vy*Math.cos(car.a);
+     const grippedSide=side*Math.pow(.025,dt);
+     const drag=Math.pow(up||down?.994:.91,dt*60);
+     const newFwd=fwd*drag,newSide=grippedSide*drag;
+     car.vx=Math.cos(car.a)*newFwd-Math.sin(car.a)*newSide;
+     car.vy=Math.sin(car.a)*newFwd+Math.cos(car.a)*newSide;
+     const max=boosting?570:405,spd=Math.hypot(car.vx,car.vy);
+     if(spd>max){car.vx*=max/spd;car.vy*=max/spd;}
+     car.x+=car.vx*dt;car.y+=car.vy*dt;
+     const r=21;
+     if(car.x<r||car.x>world.w-r){car.x=clamp(car.x,r,world.w-r);car.vx*=-.35;}
+     if(car.y<r||car.y>world.h-r){car.y=clamp(car.y,r,world.h-r);car.vy*=-.35;}
+     for(const b of buildings){if(rectHit(car.x,car.y,r,b)){const cx=clamp(car.x,b.x,b.x+b.w),cy=clamp(car.y,b.y,b.y+b.h),dx=car.x-cx,dy=car.y-cy;if(Math.abs(dx)>Math.abs(dy)){car.x=cx+Math.sign(dx||1)*(r+1);car.vx*=-.28;}else{car.y=cy+Math.sign(dy||1)*(r+1);car.vy*=-.28;}}}
+     const speed=Math.hypot(car.vx,car.vy);
+     if(speed>85){
+       for(let i=props.length-1;i>=0;i--){const p=props[i],d=Math.hypot(car.x-p.x,car.y-p.y);if(d<r+p.r*.72){smash(p,i,speed);const nx=(car.x-p.x)/(d||1),ny=(car.y-p.y)/(d||1);car.vx+=nx*32;car.vy+=ny*32;break;}}
+       for(const p of pedestrians){const d=Math.hypot(car.x-p.x,car.y-p.y);if(d<27&&p.stun<=0){bumpPed(p,car.vx,car.vy);addPoints(100);break;}}
+     }
+   }else{
+     const oldX=player.x,oldY=player.y;
+     let mx=(right?1:0)-(left?1:0),my=(down?1:0)-(up?1:0);const m=Math.hypot(mx,my)||1;mx/=m;my/=m;
+     const walkSpeed=205;player.vx+=(mx*walkSpeed-player.vx)*Math.min(1,dt*13);player.vy+=(my*walkSpeed-player.vy)*Math.min(1,dt*13);
+     if(!mx&&!my){player.vx*=Math.pow(.0008,dt);player.vy*=Math.pow(.0008,dt);}
+     if(mx||my){player.a=Math.atan2(my,mx);player.walk+=dt*11;}
+     player.x=clamp(player.x+player.vx*dt,12,world.w-12);player.y=clamp(player.y+player.vy*dt,12,world.h-12);
+     if(buildings.some(b=>rectHit(player.x,player.y,10,b))){player.x=oldX;player.y=oldY;player.vx=player.vy=0;}
+     if(player.punchCooldown>0)player.punchCooldown=Math.max(0,player.punchCooldown-dt);
+     if(player.punch>0){player.punch=Math.max(0,player.punch-dt);if(!player.punchDone){player.punchDone=true;
+       const fx=Math.cos(player.a),fy=Math.sin(player.a);
+       const target=pedestrians.find(p=>p.stun<=0&&((p.x-player.x)*fx+(p.y-player.y)*fy)>5&&Math.abs(-(p.x-player.x)*fy+(p.y-player.y)*fx)<34&&Math.hypot(p.x-player.x,p.y-player.y)<73);
+       if(target){bumpPed(target,fx,fy);addPoints(75);}
+       else{for(let i=props.length-1;i>=0;i--){const p=props[i],dx=p.x-player.x,dy=p.y-player.y;if(dx*fx+dy*fy>0&&Math.abs(-dx*fy+dy*fx)<p.r+20&&Math.hypot(dx,dy)<p.r+38){smash(p,i,165);break;}}}
+     }}
+   }
+   // Pedestrians stroll around their block; a cartoon bump makes them dizzy and they pop back nearby.
+   for(const p of pedestrians){
+     if(p.stun>0){p.stun-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.06,dt);p.vy*=Math.pow(.06,dt);if(p.stun<=0){p.x=p.homeX;p.y=p.homeY;p.vx=p.vy=0;p.a=rnd(0,Math.PI*2);}continue;}
+     p.change-=dt;if(p.change<=0){const home=Math.atan2(p.homeY-p.y,p.homeX-p.x);p.a=Math.hypot(p.x-p.homeX,p.y-p.homeY)>34?home+rnd(-.45,.45):rnd(0,Math.PI*2);p.change=rnd(.7,2.6);}
+     p.x+=Math.cos(p.a)*p.speed*dt;p.y+=Math.sin(p.a)*p.speed*dt;
+   }
+   if(player.punch<=0&&player.punchCooldown<=0)player.punch=0;
+   if(props.length<spots.length-5&&Math.random()<dt*.65){for(let tries=0;tries<8;tries++){const s=spots[Math.floor(Math.random()*spots.length)];const focus=inCar?car:player;if(Math.hypot(focus.x-s[0],focus.y-s[1])>190&&!props.some(p=>Math.hypot(p.x-s[0],p.y-s[1])<42)){addProp(s[0],s[1]);break;}}}
+   const focus=inCar?car:player;
+   camera.x+=(clamp(focus.x-W/2,0,world.w-W)-camera.x)*Math.min(1,dt*6);
+   camera.y+=(clamp(focus.y-H/2,0,world.h-H)-camera.y)*Math.min(1,dt*6);
  }
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.12,dt);p.vy=p.vy*Math.pow(.12,dt)+260*dt;p.angle+=p.spin*dt;if(p.life<=0)particles.splice(i,1)}
  for(let i=bits.length-1;i>=0;i--){const p=bits[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.16,dt);p.vy=p.vy*Math.pow(.16,dt)+420*dt;p.angle+=p.spin*dt;if(p.life<=0)bits.splice(i,1)}
@@ -284,7 +345,9 @@ function render(){
  // dust / fragments
  bits.forEach(p=>{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.globalAlpha=clamp(p.life*1.8,0,1);ctx.fillStyle=p.color;ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*.65);ctx.restore()});
  particles.forEach(p=>{ctx.globalAlpha=clamp(p.life*2,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;
+ pedestrians.forEach(p=>drawPerson(p,false));
  drawCar();
+ if(!inCar)drawPerson(player,true);
  ctx.restore();
  // subtle screen edge vignette
  const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.28,W/2,H/2,Math.max(W,H)*.72);g.addColorStop(0,'#0000');g.addColorStop(1,'#13181745');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
