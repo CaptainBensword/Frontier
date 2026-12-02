@@ -1,6 +1,6 @@
 # Frontier — Block Bash
 
-A tiny, self-contained top-down arcade driving game. No libraries, installs, or external assets.
+A tiny, self-contained top-down arcade brawler. No libraries, installs, or external assets.
 
 ## Play
 
@@ -10,11 +10,12 @@ Then open: https://captainbensword.github.io/Frontier/
 
 ## Controls
 
-- **W / S** — accelerate / reverse
-- **A / D** — steer
-- **Space** — turbo boost
+- **WASD** — move the strongman
+- **E** — power punch
+- **Space** — huge jump, then ground-smash on landing
+- **Q** — grab and throw a chunk of pavement
 - **R** — restart
 
-Smash the street props, chain hits for combo multipliers, and rack up the biggest score you can in 60 seconds.
+Smash street props, launch cartoon pavement chunks, and chain hits for combo multipliers during the 60-second run.
 
 The whole game lives in [index.html](index.html).
