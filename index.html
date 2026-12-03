@@ -199,18 +199,18 @@ const prompts = [
 ];
 let deck=[],round=0,stream=null,recorder=null,chunks=[],recordedBlob=null,originalUrl=null,reverseBuffer=null,reverseSource=null,originalAudio=null,recording=false,recognition=null,transcript='',recStart=0,recTimer=null,mediaContext=null;
 let recognitionAvailable=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
-let scores=[],currentPrompt=null;
+let scores=[],currentPrompt=null,discardRecording=false;
 const wave=$('wavebox');
 for(let i=0;i<35;i++){const b=document.createElement('span');wave.appendChild(b)}
 function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
 function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function reverseWords(text){return text.trim().split(/\s+/).reverse().map(word=>Array.from(word).reverse().join('')).join(' ')}
+function reverseWords(text){const punctuation=(text.match(/[.!?]+$/)||[''])[0];const body=text.trim().replace(/[.!?]+$/,'');return body.split(/\s+/).reverse().map(word=>Array.from(word).reverse().join('')).join(' ')+punctuation}
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2400)}
 function updateProgress(){$('roundLabel').textContent='ROUND '+(round+1)+' OF 5';$('progressFill').style.width=(round/5*100)+'%'}
 function stopTracks(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
 function clearAudio(){if(originalAudio){originalAudio.pause();originalAudio=null}if(reverseSource){try{reverseSource.stop()}catch(e){}reverseSource=null}if(originalUrl){URL.revokeObjectURL(originalUrl);originalUrl=null}reverseBuffer=null}
-function resetAttempt(){stopRecording(false);clearAudio();recordedBlob=null;chunks=[];transcript='';$('results').classList.remove('show');$('nextWrap').classList.remove('show');$('recordActions').style.display='flex';$('recordBtn').disabled=false;$('recordBtn').classList.remove('recording');$('recordText').textContent='Start recording';$('status').textContent='Allow microphone access when your browser asks.';wave.classList.remove('live');$('scoreChip').textContent='Attempt saved';$('scoreNote').textContent='The reversed recording should sound like the original sentence. Compare them and see how close you got.'}
+function resetAttempt(){if(recording){discardRecording=true;stopRecording(false)}clearAudio();recordedBlob=null;chunks=[];transcript='';$('results').classList.remove('show');$('nextWrap').classList.remove('show');$('recordActions').style.display='flex';$('recordBtn').disabled=false;$('recordBtn').classList.remove('recording');$('recordText').textContent='Start recording';$('status').textContent='Allow microphone access when your browser asks.';wave.classList.remove('live');$('scoreChip').textContent='Attempt saved';$('scoreNote').textContent='The reversed recording should sound like the original sentence. Compare them and see how close you got.'}
 function startGame(){deck=shuffle(prompts).slice(0,5);round=0;scores=[];showScreen('game');loadRound()}
 function loadRound(){resetAttempt();currentPrompt=deck[round];$('category').textContent=currentPrompt.category;$('prompt').textContent=currentPrompt.text;$('promptMeta').textContent=currentPrompt.words+' words · Take your time';$('answerText').textContent=reverseWords(currentPrompt.text);updateProgress();$('nextBtn').textContent=round===4?'See results →':'Next sentence →'}
 async function startRecording(){
@@ -221,7 +221,7 @@ async function startRecording(){
   const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
   recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
   recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  recorder.onstop=async()=>{recordedBlob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});stopTracks();await prepareReveal()};
+  recorder.onstop=async()=>{if(discardRecording){discardRecording=false;stopTracks();return}recordedBlob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});stopTracks();await prepareReveal()};
   recorder.start(100);recording=true;recStart=Date.now();$('recordBtn').classList.add('recording');$('recordText').textContent='Stop recording';$('status').textContent='Recording… say your backwards sentence!';wave.classList.add('live');startRecognition();
   recTimer=setInterval(()=>{const elapsed=Math.floor((Date.now()-recStart)/1000);$('status').textContent='Recording · '+elapsed+'s · Press stop when you finish';const bars=wave.querySelectorAll('span');bars.forEach((b,i)=>b.style.height=(7+Math.random()*34)+'px')},140);
  }catch(err){stopTracks();$('status').textContent=err&&err.name==='NotAllowedError'?'Microphone permission was blocked. Allow it in your browser settings, then try again.':'Could not start the microphone. Check that it is connected and try again.'}
@@ -272,9 +272,9 @@ function retry(){resetAttempt()}
 function next(){clearAudio();if(round<4){round++;loadRound()}else finishGame()}
 function finishGame(){stopTracks();$('progressFill').style.width='100%';const rated=scores.filter(x=>typeof x==='number');$('finishCount').textContent=rated.length?Math.round(rated.reduce((a,b)=>a+b,0)/rated.length)+'%':'5 / 5';$('finishMessage').textContent=rated.length?'Average estimated speech match · trust your ears for the final verdict.':'Five attempts recorded. Your ears are the official judges.';showScreen('finish');confetti()}
 function confetti(){const colors=['#ff8b7e','#ffd76e','#9cdbc5','#9fc9f2','#c7b2f5'];for(let i=0;i<65;i++){const el=document.createElement('i');el.className='confetti';el.style.left=Math.random()*100+'vw';el.style.background=colors[i%colors.length];el.style.setProperty('--dur',(3+Math.random()*3)+'s');el.style.setProperty('--rot',Math.random()*180+'deg');el.style.setProperty('--drift',(Math.random()*180-90)+'px');document.body.appendChild(el);setTimeout(()=>el.remove(),6500)}}
-$('startBtn').addEventListener('click',startGame);$('homeBtn').addEventListener('click',()=>{if(recording)stopRecording(false);stopTracks();clearAudio();showScreen('home')});
+$('startBtn').addEventListener('click',startGame);$('homeBtn').addEventListener('click',()=>{if(recording){discardRecording=true;stopRecording(false)}stopTracks();clearAudio();showScreen('home')});
 $('recordBtn').addEventListener('click',()=>recording?stopRecording():startRecording());
-$('skipBtn').addEventListener('click',()=>{if(recording)stopRecording(false);stopTracks();clearAudio();if(round<4){round++;loadRound()}else finishGame()});
+$('skipBtn').addEventListener('click',()=>{if(recording){discardRecording=true;stopRecording(false)}stopTracks();clearAudio();if(round<4){round++;loadRound()}else finishGame()});
 $('playReverseBtn').addEventListener('click',playReverse);$('playOriginalBtn').addEventListener('click',playOriginal);$('retryBtn').addEventListener('click',retry);$('nextBtn').addEventListener('click',next);$('againBtn').addEventListener('click',startGame);
 window.addEventListener('pagehide',()=>{stopTracks();if(mediaContext)mediaContext.close()});
 })();
