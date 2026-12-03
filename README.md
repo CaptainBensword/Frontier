@@ -1,6 +1,6 @@
-# Frontier — Block Bash
+# Frontier — Starsling
 
-A tiny, self-contained top-down arcade brawler. No libraries, installs, or external assets.
+A self-contained orbital physics arcade game. No libraries, installs, or external assets.
 
 ## Play
 
@@ -8,14 +8,16 @@ Enable GitHub Pages once: **Settings → Pages → Deploy from a branch → main
 
 Then open: https://captainbensword.github.io/Frontier/
 
-## Controls
+## How to play
 
-- **WASD** — move the strongman
-- **E** — power punch
-- **Space** — huge jump, then ground-smash on landing
-- **Q** — grab and throw a chunk of pavement
-- **R** — restart
+- **Mouse or touch:** drag backwards from the launch point, then release to sling the core.
+- Collect all **3 energy shards** in each sector.
+- Use the planets' gravity to bend your flight path.
+- Reach the portal after it opens to clear the sector.
+- **R** — restart the current sector
+- **M** — toggle sound
+- **Space** — continue after clearing a sector
 
-Smash street props, launch cartoon pavement chunks, and chain hits for combo multipliers during the 60-second run.
+Five hand-built sectors, a live flight-path preview, particle effects, and a saved best score.
 
 The whole game lives in [index.html](index.html).
