@@ -100,16 +100,16 @@ h1 span{color:var(--coral)}
 <body>
 <div class="shell">
 <header class="topbar">
-  <div class="brand"><div class="logo">R</div><div><div class="brand-name">RE-GIBBER</div><div class="brand-sub">A backwards-speaking game</div></div></div>
-  <div class="top-pill">✦ A little silly. A little tricky.</div>
+  <div class="brand"><div class="logo">R</div><div><div class="brand-name">RE-GIBBER</div><div class="brand-sub">Single player</div></div></div>
+  
 </header>
 
 <section class="screen active" id="home">
   <div class="hero">
     <div class="hero-copy">
-      <div class="eyebrow">★ WELCOME TO RE-GIBBER</div>
-      <h1>Think it.<br><span>Reverse it.</span></h1>
-      <p>Can you say a sentence backwards? Give it your best shot, then hear what you really sounded like. The results might be... interesting.</p>
+      <div class="eyebrow">SINGLE PLAYER</div>
+      <h1>RE-<span>GIBBER</span></h1>
+      <p>100 randomized challenges</p>
       <button class="primary" id="startBtn">Play solo <span aria-hidden="true">→</span></button>
     </div>
     <div class="hero-art" aria-hidden="true">
@@ -123,13 +123,13 @@ h1 span{color:var(--coral)}
     <div class="how-card"><div class="how-num">2</div><div><strong>Record your attempt</strong><p>Say it out loud. Take your time, or go for a speedy attempt.</p></div></div>
     <div class="how-card"><div class="how-num">3</div><div><strong>Hear the reveal</strong><p>Your recording is reversed so you can hear how close you got.</p></div></div>
   </div>
-  <div class="footer"><span>Made for curious minds and questionable pronunciation</span><span>FRONTIER · 01</span></div>
+  
 </section>
 
 <section class="screen" id="game">
   <div class="game-head">
     <button class="back" id="homeBtn">← Home</button>
-    <div class="progress-wrap"><span class="progress-label" id="roundLabel">ROUND 1 OF 5</span><div class="progress"><span id="progressFill"></span></div></div>
+    <div class="progress-wrap"><span class="progress-label" id="roundLabel">CHALLENGE 1 OF 100</span><div class="progress"><span id="progressFill"></span></div></div>
   </div>
   <div class="round-card">
     <div class="round-inner">
@@ -139,7 +139,8 @@ h1 span{color:var(--coral)}
       <div class="prompt-box">
         <div class="prompt-label">YOUR CHALLENGE</div>
         <div class="prompt" id="prompt">My dog ate the homework!</div>
-        <div class="prompt-meta" id="promptMeta">5 words · Take your time</div>
+        <div class="prompt-meta" id="promptMeta">Challenge 1 · Level 1</div>
+        <div class="prompt-meta" id="pronunciationHint">Approximate pronunciation: —</div>
       </div>
       <div class="action-row" id="recordActions">
         <button class="record-btn" id="recordBtn"><span class="mic-dot"></span><span id="recordText">Start recording</span></button>
@@ -160,7 +161,7 @@ h1 span{color:var(--coral)}
       <div class="next-wrap" id="nextWrap"><button class="primary" id="nextBtn">Next sentence →</button></div>
     </div>
   </div>
-  <div class="footer"><span>Tip: reverse the order of the words, then each word</span><button id="soundHint">Microphone stays on only while recording</button></div>
+  <div class="footer"><span>Microphone is active only while recording</span><span>RE-GIBBER</span></div>
 </section>
 
 <section class="screen" id="finish">
