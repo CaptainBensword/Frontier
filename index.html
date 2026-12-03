@@ -91,7 +91,7 @@ const car={x:1100,y:805,a:-Math.PI/2,vx:0,vy:0};
 const player={x:1058,y:845,a:-Math.PI/2,vx:0,vy:0,walk:0,punch:0,punchCooldown:0,punchDone:false,jumpHeight:0,jumpVelocity:0,airborne:false,throwCooldown:0};
 let pedestrians=[],thrownChunks=[],shockwaves=[];
 const camera={x:0,y:0};
-let props=[],particles=[],bits=[],debris=[],last=0,toast=0;
+let props=[],particles=[],bits=[],debris=[],last=0,toast=0,chainQueue=[],tokens=[];
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const propKinds=[
  ['CRATE',18,35,'#b87b43'],['BIN',19,45,'#5d8479'],['HYDRANT',15,55,'#df634b'],
@@ -297,18 +297,27 @@ function smashSound(intensity=1){
  }catch(e){}
 }
 function reset(start=false){
- score=0;time=60;elapsed=0;combo=0;comboClock=0;shake=0;hitStop=0;boost=100;particles=[];bits=[];debris=[];thrownChunks=[];shockwaves=[];
+ score=0;time=60;elapsed=0;combo=0;comboClock=0;shake=0;hitStop=0;boost=100;particles=[];bits=[];debris=[];thrownChunks=[];shockwaves=[];chainQueue=[];tokens=[];
  car.x=1100;car.y=805;car.a=-Math.PI/2;car.vx=0;car.vy=0;inCar=false;player.x=1058;player.y=845;player.a=-Math.PI/2;player.vx=player.vy=0;player.walk=0;player.punch=player.punchCooldown=0;player.jumpHeight=0;player.jumpVelocity=0;player.airborne=false;player.throwCooldown=0;camera.x=player.x-W/2;camera.y=player.y-H/2;seedProps();seedPeople();
  scoreEl.textContent='00000';timeEl.textContent='60';comboEl.classList.remove('show');
  if(start){mode='play';overlay.classList.add('hidden');descEl.textContent='';endEl.textContent='';}
  else{mode='ready';overlay.classList.remove('hidden');}
 }
-function smash(p,index,speed){
- props.splice(index,1);combo=comboClock>0?combo+1:1;comboClock=2.25;
- const mult=Math.min(5,combo),gain=p.value*mult;score+=gain;toast=.5;shake=Math.min(18,shake+5+speed*.018);hitStop=.045;
- burst(p.x,p.y,p.color,clamp(speed/230,.7,1.6));smashSound(clamp(speed/240,.8,1.6));
- scoreEl.textContent=String(score).padStart(5,'0');comboEl.innerHTML='x'+mult+' <small>SMASH STREAK</small>';comboEl.classList.add('show');
- // little arcade reward banner
+function smash(p,index,speed,allowChain=true){
+ const x=p.x,y=p.y,color=p.color;
+ props.splice(index,1);combo=comboClock>0?combo+1:1;comboClock=2.4;
+ const mult=Math.min(8,combo),gain=p.value*mult;score+=gain;toast=.5;shake=Math.min(20,shake+5+speed*.02);hitStop=.035;
+ burst(x,y,color,clamp(speed/220,.8,1.8));smashSound(clamp(speed/230,.8,1.8));
+ shockwaves.push({x,y,r:5,max:42,life:.28});
+ // Little gold tokens pop out, then magnetically zip back to the strongman.
+ tokens.push({x,y,vx:rnd(-95,95),vy:rnd(-145,-55),life:4,value:15+Math.round(p.value*.35),spin:rnd(0,7)});
+ // One object can kick off a short, non-recursive chain of nearby props.
+ if(allowChain){
+   const nearby=props.filter(other=>!other.chainQueued&&Math.hypot(other.x-x,other.y-y)<104)
+     .sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y)).slice(0,3);
+   nearby.forEach((other,i)=>{other.chainQueued=true;chainQueue.push({id:other.id,delay:.12+i*.105});});
+ }
+ scoreEl.textContent=String(score).padStart(5,'0');comboEl.innerHTML='x'+mult+' <small>SMASH CHAIN</small>';comboEl.classList.add('show');
 }
 function update(dt){
  if(mode==='play'){
@@ -384,10 +393,29 @@ function update(dt){
    const focus=inCar?car:player;
    camera.x+=(clamp(focus.x-W/2,0,world.w-W)-camera.x)*Math.min(1,dt*6);
    camera.y+=(clamp(focus.y-H/2,0,world.h-H)-camera.y)*Math.min(1,dt*6);
+   // Delayed chain pops make nearby street props burst one after another.
+   for(let i=chainQueue.length-1;i>=0;i--){
+     const event=chainQueue[i];event.delay-=dt;
+     if(event.delay<=0){
+       const index=props.findIndex(p=>p.id===event.id);
+       if(index>=0)smash(props[index],index,185,false);
+       chainQueue.splice(i,1);
+     }
+   }
  }
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.12,dt);p.vy=p.vy*Math.pow(.12,dt)+260*dt;p.angle+=p.spin*dt;if(p.life<=0)particles.splice(i,1)}
  for(let i=bits.length-1;i>=0;i--){const p=bits[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.16,dt);p.vy=p.vy*Math.pow(.16,dt)+420*dt;p.angle+=p.spin*dt;if(p.life<=0)bits.splice(i,1)}
  for(let i=shockwaves.length-1;i>=0;i--){const w=shockwaves[i];w.life-=dt;w.r=w.max*(1-w.life/.55);if(w.life<=0)shockwaves.splice(i,1)}
+ // Tokens drift, then home in quickly when the player is nearby.
+ for(let i=tokens.length-1;i>=0;i--){
+   const t=tokens[i];t.life-=dt;t.spin+=dt*5;
+   const dx=player.x-t.x,dy=player.y-t.y,d=Math.hypot(dx,dy)||1;
+   if(d<245){t.vx+=dx/d*1050*dt;t.vy+=dy/d*1050*dt;}
+   else{t.vx*=Math.pow(.5,dt);t.vy=t.vy*Math.pow(.5,dt)+220*dt;}
+   t.x+=t.vx*dt;t.y+=t.vy*dt;
+   if(d<23){addPoints(t.value);burst(t.x,t.y,'#ffe18a',.35);tokens.splice(i,1);continue;}
+   if(t.life<=0)tokens.splice(i,1);
+ }
  shake=Math.max(0,shake-dt*25);
 }
 function render(){
@@ -397,6 +425,12 @@ function render(){
  const sx=shake?rnd(-shake,shake):0,sy=shake?rnd(-shake,shake):0;ctx.translate(-ox+sx,-oy+sy);
  drawWorld();
  props.forEach(drawProp);
+ tokens.forEach(t=>{
+   ctx.save();ctx.translate(t.x,t.y);ctx.rotate(t.spin);ctx.globalAlpha=Math.min(1,t.life);
+   ctx.shadowColor='#ffd66d';ctx.shadowBlur=13;ctx.fillStyle='#f2bd4f';ctx.strokeStyle='#fff0ac';ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(7,-3);ctx.lineTo(5,7);ctx.lineTo(0,10);ctx.lineTo(-5,7);ctx.lineTo(-7,-3);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.fillStyle='#fff7cf';ctx.fillRect(-1.5,-5,3,10);ctx.restore();
+ });
  shockwaves.forEach(w=>{ctx.save();ctx.globalAlpha=Math.max(0,w.life/.55);ctx.strokeStyle='#f7d27e';ctx.lineWidth=5;ctx.beginPath();ctx.arc(w.x,w.y,w.r,0,Math.PI*2);ctx.stroke();ctx.restore();});
  // little skid marks
  for(const p of debris){ctx.fillStyle='#404544';ctx.fillRect(p.x,p.y,12,3)}
