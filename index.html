@@ -3,374 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#fff8ed">
-<title>RE-GIBBER — Frontier</title>
+<meta name="theme-color" content="#fff8ef">
+<title>JaG — Joy and Gibbering</title>
+<link rel="icon" type="image/png" href="assets/jag-logo.png">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&display=swap');
-:root{--ink:#253047;--muted:#778197;--paper:#fffdf8;--line:#eee9df;--coral:#ff786b;--coral-dark:#ed625b;--yellow:#ffd76e;--mint:#bdeedc;--blue:#c9e5ff;--lav:#e7dcff;--shadow:0 18px 55px rgba(57,65,88,.10)}
-*{box-sizing:border-box}
-html{min-height:100%;background:#fff8ed}
-body{margin:0;min-height:100vh;color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;background:radial-gradient(ellipse at 10% 5%,rgba(255,215,110,.28),transparent 30%),radial-gradient(ellipse at 94% 12%,rgba(201,229,255,.55),transparent 31%),linear-gradient(180deg,#fffaf1 0%,#f8fbff 100%);overflow-x:hidden}
-button{font:inherit;cursor:pointer}
-button:focus-visible{outline:3px solid #7caeff;outline-offset:3px}
-.shell{width:min(1060px,calc(100% - 36px));margin:0 auto;padding:25px 0 38px}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:25px}
-.brand{display:flex;align-items:center;gap:11px}
-.logo{width:43px;height:43px;border-radius:15px;background:var(--coral);display:grid;place-items:center;color:white;font-family:Fredoka,sans-serif;font-size:25px;box-shadow:0 6px 0 #e65e58;transform:rotate(-4deg)}
-.brand-name{font:700 22px Fredoka,sans-serif;letter-spacing:.015em}
-.brand-sub{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.13em;text-transform:uppercase;margin-top:1px}
-.top-pill{border:1px solid #e9e6df;background:rgba(255,255,255,.76);padding:9px 13px;border-radius:999px;color:#69748a;font-size:12px;font-weight:700}
-.screen{display:none;animation:rise .35s ease both}.screen.active{display:block}
-@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-.hero{position:relative;overflow:hidden;border-radius:30px;background:#fff;box-shadow:var(--shadow);padding:clamp(27px,6vw,62px);border:1px solid rgba(255,255,255,.9);min-height:405px;display:grid;grid-template-columns:1.12fr .88fr;gap:20px;align-items:center}
-.hero-copy{position:relative;z-index:1}
-.eyebrow{display:inline-flex;align-items:center;gap:7px;border-radius:999px;background:#fff1d0;color:#92651b;padding:8px 12px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-h1{font:700 clamp(47px,8vw,82px)/.94 Fredoka,sans-serif;letter-spacing:-.045em;margin:20px 0 15px;color:#27334b}
-h1 span{color:var(--coral)}
-.hero-copy p{font-size:16px;line-height:1.65;color:#778197;max-width:440px;margin:0 0 25px}
-.primary{border:0;border-radius:15px;background:var(--coral);color:white;padding:15px 22px;font-weight:800;font-size:15px;box-shadow:0 5px 0 #e35e58,0 10px 20px rgba(237,98,91,.18);transition:transform .15s,box-shadow .15s,background .15s}
-.primary:hover{background:#ff6d63;transform:translateY(-2px);box-shadow:0 7px 0 #e35e58,0 13px 22px rgba(237,98,91,.2)}
-.primary:active{transform:translateY(3px);box-shadow:0 2px 0 #e35e58}
-.secondary{border:1px solid #e8e6e0;border-radius:13px;background:white;color:#566177;padding:12px 16px;font-weight:700}
-.hero-art{min-height:270px;display:grid;place-items:center;position:relative}
-.sunburst{width:min(300px,72vw);aspect-ratio:1;border-radius:50%;background:#fff1c7;position:relative;display:grid;place-items:center}
-.sunburst:before,.sunburst:after{content:"";position:absolute;inset:19px;border:2px dashed rgba(222,166,68,.35);border-radius:50%;animation:spin 28s linear infinite}
-.sunburst:after{inset:-13px;border:0;border-top:5px solid #bdeedc;border-right:5px solid transparent;border-bottom:5px solid #c9e5ff;transform:rotate(25deg)}
-@keyframes spin{to{transform:rotate(360deg)}}
-.speech-card{width:76%;background:white;border:2px solid #f1e9d9;border-radius:20px;padding:20px 16px;box-shadow:0 12px 25px rgba(113,94,50,.10);transform:rotate(-5deg);position:relative;z-index:1}
-.speech-card small{font-size:10px;font-weight:800;color:#b38b46;letter-spacing:.13em}
-.speech-card strong{display:block;font:600 25px Fredoka,sans-serif;line-height:1.1;margin:9px 0;color:#35415a}
-.speech-card .tiny-wave{display:flex;gap:3px;align-items:center;height:24px}
-.tiny-wave i{width:4px;border-radius:5px;background:#ff9589;height:var(--h)}
-.spark{position:absolute;font-size:28px;z-index:2}.spark.a{top:15%;right:10%;color:#ff8c7d}.spark.b{bottom:12%;left:7%;color:#79b8e8}.spark.c{top:18%;left:9%;font-size:19px;color:#e4b544}
-.how{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:17px}
-.how-card{background:rgba(255,255,255,.75);border:1px solid #efede7;border-radius:18px;padding:17px 18px}
-.how-num{width:28px;height:28px;border-radius:9px;background:#fff0cf;color:#9b742b;display:grid;place-items:center;font-size:12px;font-weight:800;margin-bottom:10px}
-.how-card:nth-child(2) .how-num{background:#e1f5ed;color:#39866c}.how-card:nth-child(3) .how-num{background:#e6efff;color:#527cae}
-.how-card strong{font-size:13px}.how-card p{font-size:12px;color:var(--muted);line-height:1.5;margin:5px 0 0}
-.game-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
-.back{border:0;background:transparent;color:#778197;font-weight:700;padding:8px 0}
-.progress-wrap{display:flex;align-items:center;gap:12px;flex:1;max-width:390px}
-.progress-label{font-size:11px;font-weight:800;color:#8992a3;white-space:nowrap}
-.progress{height:8px;border-radius:99px;background:#e9eaf0;overflow:hidden;flex:1}
-.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9b83,#ffd36f);border-radius:99px;transition:width .3s}
-.round-card{background:#fff;border:1px solid #f0ede6;border-radius:27px;box-shadow:var(--shadow);padding:clamp(22px,4vw,38px);text-align:center;position:relative;overflow:hidden}
-.round-card:before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:#fff4d7;top:-115px;left:-70px}
-.round-card:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:#e6f4ff;right:-100px;bottom:-120px}
-.round-inner{position:relative;z-index:1}
-.round-kicker{font-size:11px;color:#c18c36;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
-.round-title{font:600 clamp(28px,5vw,42px)/1.14 Fredoka,sans-serif;max-width:690px;margin:15px auto 12px}
-.round-hint{font-size:13px;color:#8790a1;margin:0 auto 20px;max-width:540px;line-height:1.6}
-.prompt-box{background:#fff9e9;border:1px solid #f5e9c9;border-radius:17px;padding:19px 22px;max-width:700px;margin:0 auto 20px;text-align:left}
-.prompt-label{font-size:10px;color:#ae8a4b;font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:8px}
-.prompt{font:600 clamp(22px,4vw,32px)/1.25 Fredoka,sans-serif;color:#39445a}
-.prompt-meta{font-size:11px;color:#a1a7b3;margin-top:10px}
-.action-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
-.record-btn{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:15px;background:#ff786b;color:white;padding:14px 21px;font-weight:800;box-shadow:0 5px 0 #e35e58;min-width:185px;justify-content:center}
-.record-btn:hover{background:#ff6b60}.record-btn.recording{background:#e95d68;animation:pulse 1.2s infinite}
-@keyframes pulse{50%{box-shadow:0 5px 0 #c94e5a,0 0 0 8px rgba(233,93,104,.12)}}
-.mic-dot{width:10px;height:10px;background:white;border-radius:50%;box-shadow:0 0 0 4px rgba(255,255,255,.2)}
-.status{font-size:12px;color:#8b94a4;min-height:20px;margin:15px 0 0}
-.wavebox{height:62px;max-width:480px;margin:17px auto 0;display:flex;align-items:center;justify-content:center;gap:4px}
-.wavebox span{width:5px;height:9px;border-radius:9px;background:#f4b0a8;transition:height .12s}
-.wavebox.live span:nth-child(3n){background:#ff8a7e}
-.results{display:none;margin:24px auto 0;max-width:700px;text-align:left;border-top:1px solid #f0eee9;padding-top:22px}
-.results.show{display:block;animation:rise .3s ease}
-.result-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.result-top strong{font:600 22px Fredoka,sans-serif}
-.score-chip{background:#e4f6ed;color:#367d60;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:800}
-.result-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
-.answer{background:#f5f8ff;border:1px solid #e6edf8;border-radius:13px;padding:13px 15px;margin-top:15px}
-.answer small{font-size:10px;letter-spacing:.1em;color:#8291a9;font-weight:800;text-transform:uppercase}
-.answer strong{display:block;font:600 19px Fredoka,sans-serif;margin-top:5px;line-height:1.4}
-.note{font-size:11px;color:#929aaa;line-height:1.5;margin:12px 0 0}
-.next-wrap{margin-top:20px;display:none}.next-wrap.show{display:block}
-.end-card{text-align:center;background:#fff;border:1px solid #f0ede6;border-radius:27px;padding:clamp(28px,5vw,50px);box-shadow:var(--shadow)}
-.trophy{font-size:54px;margin-bottom:10px}.end-card h2{font:600 42px Fredoka,sans-serif;margin:0 0 8px}.end-card p{color:var(--muted);margin:0 0 22px}
-.end-score{font:700 52px Fredoka,sans-serif;color:var(--coral);margin:8px}
-.footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:17px 3px 0;color:#a0a5af;font-size:11px}
-.footer button{border:0;background:transparent;color:#8490a4;font-weight:700}
-.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#28354b;color:white;padding:11px 16px;border-radius:12px;font-size:12px;font-weight:700;box-shadow:0 8px 25px #26334b30;transition:.25s;z-index:5}.toast.show{opacity:1;transform:translate(-50%,0)}
-.confetti{position:fixed;top:-15px;width:8px;height:13px;border-radius:3px;pointer-events:none;z-index:4;animation:fall var(--dur) linear forwards;transform:rotate(var(--rot))}
-@keyframes fall{to{transform:translate(var(--drift),105vh) rotate(620deg);opacity:.2}}
-@media(max-width:720px){.hero{grid-template-columns:1fr;padding:30px 25px;gap:0}.hero-art{min-height:230px;order:-1}.sunburst{width:220px}.speech-card strong{font-size:22px}.hero-copy{text-align:center}.hero-copy p{margin-left:auto;margin-right:auto}.how{grid-template-columns:1fr}.how-card{display:flex;gap:12px;align-items:flex-start}.how-num{flex:none;margin:0}.how-card p{margin-top:3px}.topbar{margin-bottom:17px}.shell{width:min(100% - 22px,650px);padding-top:15px}.round-card{padding:24px 16px}.footer{font-size:10px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+:root{--ink:#252b37;--muted:#777d89;--paper:#fffaf3;--orange:#f28a22;--orange-dark:#d96a12;--line:#eee8df;--shadow:0 16px 44px rgba(67,55,39,.09)}
+*{box-sizing:border-box}html{min-height:100%;background:var(--paper)}body{margin:0;min-height:100vh;color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;background:radial-gradient(ellipse at 4% 0%,#fff0d9 0,transparent 30%),radial-gradient(ellipse at 96% 8%,#e8f3ff 0,transparent 33%),#fffaf3}
+a{color:inherit;text-decoration:none}.shell{width:min(1100px,calc(100% - 36px));margin:auto;padding:24px 0 44px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:38px}.brand{display:flex;align-items:center;gap:12px}.brand img{width:66px;height:66px;object-fit:contain}.brand-name{display:block;font:700 29px Fredoka,sans-serif;letter-spacing:-.025em}.brand-sub{display:block;font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-top:1px}.top-note{font-size:12px;color:#777d89;font-weight:700;background:#fff;border:1px solid var(--line);padding:10px 14px;border-radius:999px}.intro{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;margin:0 0 35px;padding:35px clamp(22px,5vw,55px);border:1px solid rgba(255,255,255,.9);border-radius:30px;background:rgba(255,255,255,.88);box-shadow:var(--shadow)}.intro-copy h1{font:700 clamp(43px,7vw,72px)/.98 Fredoka,sans-serif;letter-spacing:-.045em;margin:0 0 13px}.intro-copy h1 span{color:var(--orange)}.intro-copy p{font-size:16px;line-height:1.65;color:var(--muted);max-width:470px;margin:0}.intro-mark{display:grid;place-items:center;min-height:220px}.intro-mark img{width:min(285px,72%);height:auto;filter:drop-shadow(0 12px 12px rgba(65,48,28,.12))}.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:0 2px 15px}.section-head h2{font:600 26px Fredoka,sans-serif;margin:0}.section-head p{font-size:12px;color:var(--muted);margin:0}.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}.game-card{display:flex;flex-direction:column;min-height:284px;border-radius:24px;padding:23px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 30px rgba(67,55,39,.06);transition:transform .16s,box-shadow .16s}.game-card:hover{transform:translateY(-3px);box-shadow:0 16px 35px rgba(67,55,39,.11)}.game-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.game-type{font-size:10px;font-weight:800;letter-spacing:.14em;color:#8c8c91}.game-icon{width:64px;height:64px;border-radius:19px;display:grid;place-items:center}.mic-icon{background:#fff0d9;color:#e17a18}.scan-icon{background:#e5f3ff;color:#398fc8}.game-icon svg{width:37px;height:37px}.game-card h3{font:600 29px Fredoka,sans-serif;margin:21px 0 7px}.game-card p{font-size:14px;line-height:1.55;color:var(--muted);margin:0 0 22px;max-width:430px}.game-link{margin-top:auto;display:inline-flex;align-items:center;gap:9px;align-self:flex-start;background:var(--orange);color:white;border-radius:13px;padding:12px 16px;font-size:13px;font-weight:800;box-shadow:0 4px 0 var(--orange-dark);transition:transform .15s}.game-link:hover{transform:translateY(-2px)}.game-card.scan .game-link{background:#4d9fd3;box-shadow:0 4px 0 #287cab}.footer{display:flex;justify-content:space-between;gap:15px;margin:25px 3px 0;color:#a1a0a0;font-size:11px}.footer span:last-child{font-weight:700;letter-spacing:.1em}
+@media(max-width:700px){.shell{width:calc(100% - 22px);padding-top:14px}.topbar{margin-bottom:20px}.brand img{width:56px;height:56px}.brand-name{font-size:25px}.top-note{font-size:10px}.intro{grid-template-columns:1fr;padding:28px 22px;gap:5px;text-align:center}.intro-mark{order:-1;min-height:145px}.intro-mark img{width:180px}.intro-copy p{margin:auto}.games{grid-template-columns:1fr}.game-card{min-height:250px}.section-head{align-items:start;flex-direction:column}.footer{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="shell">
+<main class="shell">
 <header class="topbar">
-  <div class="brand"><div class="logo">R</div><div><div class="brand-name">RE-GIBBER</div><div class="brand-sub">Single player</div></div></div>
-  
+  <a class="brand" href="./" aria-label="JaG home"><img src="assets/jag-logo.png" alt="JaG logo"><span><span class="brand-name">JaG</span><span class="brand-sub">Joy and Gibbering</span></span></a>
+  <div class="top-note">2 games available</div>
 </header>
-
-<section class="screen active" id="home">
-  <div class="hero">
-    <div class="hero-copy">
-      <div class="eyebrow">SINGLE PLAYER</div>
-      <h1>RE-<span>GIBBER</span></h1>
-      <p>100 randomized challenges</p>
-      <button class="primary" id="startBtn">Play solo <span aria-hidden="true">→</span></button>
-    </div>
-    <div class="hero-art" aria-hidden="true">
-      <div class="sunburst">
-        <div class="speech-card"><small>YOUR CHALLENGE</small><strong>My dog ate the homework!</strong><div class="tiny-wave"><i style="--h:8px"></i><i style="--h:16px"></i><i style="--h:11px"></i><i style="--h:21px"></i><i style="--h:13px"></i><i style="--h:18px"></i><i style="--h:7px"></i><i style="--h:16px"></i><i style="--h:10px"></i></div></div>
-      </div><span class="spark a">✦</span><span class="spark b">✳</span><span class="spark c">✧</span>
-    </div>
-  </div>
-  <div class="how">
-    <div class="how-card"><div class="how-num">1</div><div><strong>Read the sentence</strong><p>Work out how every word sounds backwards, in reverse order.</p></div></div>
-    <div class="how-card"><div class="how-num">2</div><div><strong>Record your attempt</strong><p>Say it out loud. Take your time, or go for a speedy attempt.</p></div></div>
-    <div class="how-card"><div class="how-num">3</div><div><strong>Hear the reveal</strong><p>Your recording is reversed so you can hear how close you got.</p></div></div>
-  </div>
-  
+<section class="intro">
+  <div class="intro-copy"><h1>Pick a<br><span>game</span></h1><p>Small, playful games built around microphones, cameras, and creative ideas</p></div>
+  <div class="intro-mark"><img src="assets/jag-logo.png" alt="JaG"></div>
 </section>
-
-<section class="screen" id="game">
-  <div class="game-head">
-    <button class="back" id="homeBtn">← Home</button>
-    <div class="progress-wrap"><span class="progress-label" id="roundLabel">CHALLENGE 1 OF 100</span><div class="progress"><span id="progressFill"></span></div></div>
+<section aria-labelledby="games-title">
+  <div class="section-head"><h2 id="games-title">Games</h2><p>Two ways to get started</p></div>
+  <div class="games">
+    <article class="game-card">
+      <div class="game-top"><span class="game-type">MIC GAME</span><span class="game-icon mic-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="17" y="5" width="14" height="25" rx="7" stroke="currentColor" stroke-width="3.5"/><path d="M10 23v3a14 14 0 0 0 28 0v-3M24 40v5m-8 0h16" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg></span></div>
+      <h3>RE-GIBBER</h3><p>Read a sentence, say it backwards, then hear how close you got</p><a class="game-link" href="re-gibber/">Play RE-GIBBER <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="game-card scan">
+      <div class="game-top"><span class="game-type">CAMERA GAME</span><span class="game-icon scan-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="5" y="9" width="38" height="30" rx="6" stroke="currentColor" stroke-width="3.5"/><path d="M24 10v28" stroke="#fff" stroke-width="8"/><path d="M24 10v28" stroke="currentColor" stroke-width="2.5"/><circle cx="35" cy="17" r="2.5" fill="currentColor"/></svg></span></div>
+      <h3>Time Warp Scan</h3><p>Move as the scan passes, freeze each moment, and see what you made</p><a class="game-link" href="time-warp-scan/">Open Time Warp Scan <span aria-hidden="true">→</span></a>
+    </article>
   </div>
-  <div class="round-card">
-    <div class="round-inner">
-      <div class="round-kicker" id="category">EVERYDAY CHAOS</div>
-      <div class="round-title">Your sentence is...</div>
-      <p class="round-hint">Say the words backwards, in reverse order. Then we'll reverse your recording and see how it sounds.</p>
-      <div class="prompt-box">
-        <div class="prompt-label">YOUR CHALLENGE</div>
-        <div class="prompt" id="prompt">My dog ate the homework!</div>
-        <div class="prompt-meta" id="promptMeta">Challenge 1 · Level 1</div>
-        <div class="prompt-meta" id="pronunciationHint">Approximate pronunciation: —</div>
-      </div>
-      <div class="action-row" id="recordActions">
-        <button class="record-btn" id="recordBtn"><span class="mic-dot"></span><span id="recordText">Start recording</span></button>
-        <button class="secondary" id="skipBtn">Skip sentence</button>
-      </div>
-      <div class="wavebox" id="wavebox" aria-hidden="true"></div>
-      <div class="status" id="status" aria-live="polite">Allow microphone access when your browser asks.</div>
-      <div class="results" id="results">
-        <div class="result-top"><strong>And here's the reveal...</strong><span class="score-chip" id="scoreChip">Attempt saved</span></div>
-        <div class="result-actions">
-          <button class="primary" id="playReverseBtn">▶ Play it backwards</button>
-          <button class="secondary" id="playOriginalBtn">▶ Hear original recording</button>
-          <button class="secondary" id="retryBtn">Try again</button>
-        </div>
-        <div class="answer"><small>What you were aiming for</small><strong id="answerText">!krowemoh eht eta god yM</strong></div>
-        <p class="note" id="scoreNote">The reversed recording should sound like the original sentence. Compare them and see how close you got.</p>
-      </div>
-      <div class="next-wrap" id="nextWrap"><button class="primary" id="nextBtn">Next sentence →</button></div>
-    </div>
-  </div>
-  <div class="footer"><span>Microphone is active only while recording</span><span>RE-GIBBER</span></div>
 </section>
-
-<section class="screen" id="finish">
-  <div class="end-card">
-    <div class="trophy">🏆</div>
-    <h2>That's a wrap!</h2>
-    <p>You made it through all 100 challenges.</p>
-    <div class="end-score" id="finishCount">5 / 5</div>
-    <p id="finishMessage">Every attempt deserves a replay.</p>
-    <button class="primary" id="againBtn">Play another set ↻</button>
-  </div>
-  <div class="footer"><span>Thanks for playing RE-GIBBER</span><span>FRONTIER · 01</span></div>
-</section>
-</div>
-<div class="toast" id="toast" role="status"></div>
-<script>
-(() => {
-'use strict';
-const $ = id => document.getElementById(id);
-const prompts = [
-{category:"QUICK START",text:"My socks are missing",words:4,level:1},
-{category:"QUICK START",text:"A duck stole my lunch",words:5,level:1},
-{category:"QUICK START",text:"The cat wants pancakes",words:4,level:1},
-{category:"QUICK START",text:"I lost my blue shoe",words:5,level:1},
-{category:"QUICK START",text:"That cloud looks funny",words:4,level:1},
-{category:"QUICK START",text:"My toast is upside down",words:5,level:1},
-{category:"QUICK START",text:"The dog ate my homework",words:5,level:1},
-{category:"QUICK START",text:"A frog is in my hat",words:6,level:1},
-{category:"QUICK START",text:"I forgot my own name",words:5,level:1},
-{category:"QUICK START",text:"The cheese is watching me",words:5,level:1},
-{category:"GETTING TRICKIER",text:"The penguin borrowed my bicycle",words:5,level:2},
-{category:"GETTING TRICKIER",text:"A tiny robot stole my sandwich",words:6,level:2},
-{category:"GETTING TRICKIER",text:"My grandma can juggle oranges",words:5,level:2},
-{category:"GETTING TRICKIER",text:"The hamster runs this place",words:5,level:2},
-{category:"GETTING TRICKIER",text:"Someone put soup in my backpack",words:6,level:2},
-{category:"GETTING TRICKIER",text:"The moon is made of marshmallows",words:6,level:2},
-{category:"GETTING TRICKIER",text:"A chicken entered the library",words:5,level:2},
-{category:"GETTING TRICKIER",text:"My pencil has gone missing",words:5,level:2},
-{category:"GETTING TRICKIER",text:"The pizza called me yesterday",words:5,level:2},
-{category:"GETTING TRICKIER",text:"There is glitter in my cereal",words:6,level:2},
-{category:"A LITTLE LONGER",text:"The purple llama escaped from the garden",words:7,level:3},
-{category:"A LITTLE LONGER",text:"Our teacher has a secret pirate ship",words:7,level:3},
-{category:"A LITTLE LONGER",text:"A squirrel is driving the school bus",words:7,level:3},
-{category:"A LITTLE LONGER",text:"The spaghetti is tangled in my headphones",words:7,level:3},
-{category:"A LITTLE LONGER",text:"I accidentally invited a dragon to dinner",words:7,level:3},
-{category:"A LITTLE LONGER",text:"The mailbox is full of tiny potatoes",words:7,level:3},
-{category:"A LITTLE LONGER",text:"My neighbor collects invisible spoons",words:5,level:3},
-{category:"A LITTLE LONGER",text:"A wizard left footprints on the ceiling",words:7,level:3},
-{category:"A LITTLE LONGER",text:"The goldfish knows where I buried the treasure",words:8,level:3},
-{category:"A LITTLE LONGER",text:"A confused astronaut landed in our swimming pool",words:8,level:3},
-{category:"LONGER CHALLENGES",text:"The mayor declared Thursday national pancake day",words:7,level:4},
-{category:"LONGER CHALLENGES",text:"Three raccoons started a detective agency downtown",words:7,level:4},
-{category:"LONGER CHALLENGES",text:"My little brother traded our sofa for a trampoline",words:9,level:4},
-{category:"LONGER CHALLENGES",text:"The mysterious package contained seventeen rubber chickens",words:7,level:4},
-{category:"LONGER CHALLENGES",text:"A family of penguins moved into the bowling alley",words:9,level:4},
-{category:"LONGER CHALLENGES",text:"The principal challenged a robot to a dance contest",words:9,level:4},
-{category:"LONGER CHALLENGES",text:"Someone replaced every clock with a picture of a potato",words:10,level:4},
-{category:"LONGER CHALLENGES",text:"The dragon refused to leave until it got a library card",words:11,level:4},
-{category:"LONGER CHALLENGES",text:"Our garden gnome has been sending letters to the moon",words:10,level:4},
-{category:"LONGER CHALLENGES",text:"A giant marshmallow blocked the entrance to the supermarket",words:9,level:4},
-{category:"SERIOUS SENTENCES",text:"The ancient wizard accidentally turned the castle into a bakery",words:10,level:5},
-{category:"SERIOUS SENTENCES",text:"A group of nervous flamingos opened a tiny detective office",words:10,level:5},
-{category:"SERIOUS SENTENCES",text:"The world's loudest trumpet player lives inside our washing machine",words:10,level:5},
-{category:"SERIOUS SENTENCES",text:"My imaginary dinosaur applied for a job at the local aquarium",words:11,level:5},
-{category:"SERIOUS SENTENCES",text:"The queen announced that all future meetings must include snacks",words:10,level:5},
-{category:"SERIOUS SENTENCES",text:"A mysterious submarine appeared inside the town's biggest fountain",words:9,level:5},
-{category:"SERIOUS SENTENCES",text:"The pirate captain misplaced the map during a very important nap",words:11,level:5},
-{category:"SERIOUS SENTENCES",text:"Our neighborhood squirrels have organized a midnight marching band",words:9,level:5},
-{category:"SERIOUS SENTENCES",text:"The robot chef prepared twelve hundred pancakes for the entire village",words:11,level:5},
-{category:"SERIOUS SENTENCES",text:"A traveling magician accidentally swapped everyone's shoes at the festival",words:10,level:5},
-{category:"BIG SENTENCES",text:"The sleepy dragon forgot the password to its own treasure vault",words:11,level:6},
-{category:"BIG SENTENCES",text:"A secret society of garden gnomes meets beneath the old playground",words:11,level:6},
-{category:"BIG SENTENCES",text:"The astronaut discovered a floating library orbiting the planet Jupiter",words:10,level:6},
-{category:"BIG SENTENCES",text:"My cousin built a rocket-powered shopping cart for the county fair",words:11,level:6},
-{category:"BIG SENTENCES",text:"The royal chef challenged the village baker to an enormous pie contest",words:12,level:6},
-{category:"BIG SENTENCES",text:"A mysterious orchestra rehearses inside the abandoned lighthouse every Tuesday",words:10,level:6},
-{category:"BIG SENTENCES",text:"The underwater post office delivers letters using extremely polite octopuses",words:10,level:6},
-{category:"BIG SENTENCES",text:"The museum's newest dinosaur exhibit keeps rearranging all the furniture",words:10,level:6},
-{category:"BIG SENTENCES",text:"A traveling circus arrived with invisible elephants and very visible hats",words:11,level:6},
-{category:"BIG SENTENCES",text:"The captain announced that the ship would be powered entirely by sandwiches",words:12,level:6},
-{category:"EXTRA LONG",text:"The legendary pancake wizard vanished after the kingdom ran out of maple syrup",words:13,level:7},
-{category:"EXTRA LONG",text:"A secret underground railway connects the aquarium to the chocolate factory",words:11,level:7},
-{category:"EXTRA LONG",text:"The town's oldest clockmaker discovered that every cuckoo bird tells terrible jokes",words:12,level:7},
-{category:"EXTRA LONG",text:"An enormous mechanical whale appeared above the harbor during the summer festival",words:12,level:7},
-{category:"EXTRA LONG",text:"The royal astronomer found a constellation shaped exactly like a sleeping corgi",words:12,level:7},
-{category:"EXTRA LONG",text:"A team of adventurous librarians searched the desert for a legendary missing bookmark",words:13,level:7},
-{category:"EXTRA LONG",text:"The inventor's newest machine can translate squirrel conversations into pirate poetry",words:11,level:7},
-{category:"EXTRA LONG",text:"Every evening the neighborhood lampposts gather to discuss the day's weather",words:11,level:7},
-{category:"EXTRA LONG",text:"The underwater kingdom elected a nervous sea cucumber as its new mayor",words:12,level:7},
-{category:"EXTRA LONG",text:"A traveling band of musicians taught the mountain goats how to play the drums",words:14,level:7},
-{category:"LONG HAUL",text:"The explorer found a hidden staircase beneath the world's largest pumpkin patch",words:12,level:8},
-{category:"LONG HAUL",text:"A retired superhero opened a quiet little bakery for exceptionally hungry monsters",words:12,level:8},
-{category:"LONG HAUL",text:"The royal penguin orchestra performed its greatest symphony inside a giant glass snow globe",words:14,level:8},
-{category:"LONG HAUL",text:"A mysterious map led our brave explorers to a forgotten amusement park in the clouds",words:15,level:8},
-{category:"LONG HAUL",text:"The village's annual cheese festival was interrupted by a very organized team of raccoons",words:14,level:8},
-{category:"LONG HAUL",text:"An eccentric inventor created a machine that turns boring homework into elaborate treasure maps",words:14,level:8},
-{category:"LONG HAUL",text:"The ancient library contains a secret room filled with books written by clever talking animals",words:15,level:8},
-{category:"LONG HAUL",text:"A fleet of miniature submarines delivered birthday presents to every fish in the coral reef",words:15,level:8},
-{category:"LONG HAUL",text:"The mountain's legendary echo repeated everything backwards and confused the entire hiking club",words:13,level:8},
-{category:"LONG HAUL",text:"A curious time traveler accidentally attended the same birthday party in seven different centuries",words:14,level:8},
-{category:"VERY LONG",text:"The intergalactic delivery service misplaced a package containing the last working waffle machine in the universe",words:16,level:9},
-{category:"VERY LONG",text:"A council of extremely serious ducks gathered at sunrise to decide the future of the town's public swimming pool",words:19,level:9},
-{category:"VERY LONG",text:"The forgotten kingdom beneath the railway station is ruled by a friendly dragon who collects antique teacups",words:17,level:9},
-{category:"VERY LONG",text:"An ambitious team of amateur scientists attempted to teach a collection of houseplants how to play competitive chess",words:18,level:9},
-{category:"VERY LONG",text:"The world's most mysterious magician accidentally made every umbrella in the city sing the national anthem at lunchtime",words:18,level:9},
-{category:"VERY LONG",text:"A group of traveling explorers discovered a secret valley where the trees grow enormous colorful musical instruments",words:17,level:9},
-{category:"VERY LONG",text:"The captain of the floating skyship announced that the crew's next mission involved rescuing a very grumpy cloud",words:18,level:9},
-{category:"VERY LONG",text:"An ancient machine hidden beneath the museum can turn ordinary garden vegetables into surprisingly convincing musical performers",words:17,level:9},
-{category:"VERY LONG",text:"The grand inventor's final masterpiece was a gigantic clockwork penguin designed to deliver important messages across the ocean",words:18,level:9},
-{category:"VERY LONG",text:"A curious archaeologist uncovered a lost civilization whose greatest invention was a self-cleaning sandwich making machine",words:16,level:9},
-{category:"FINAL LEVEL",text:"At precisely midnight the entire village gathered around the fountain to witness the annual competition between the royal bakers and the traveling team of professional pancake jugglers",words:27,level:10},
-{category:"FINAL LEVEL",text:"Deep beneath the frozen mountains an enormous underground railway carries sleepy dragons to a secret library where every book contains a different recipe for magical soup",words:26,level:10},
-{category:"FINAL LEVEL",text:"The famous explorer returned from the distant islands with a suitcase full of unusual musical instruments and a handwritten invitation from the mysterious queen of the fireflies",words:27,level:10},
-{category:"FINAL LEVEL",text:"After months of careful planning the neighborhood squirrels finally opened their enormous treehouse hotel complete with a swimming pool a tiny cinema and complimentary acorn biscuits",words:26,level:10},
-{category:"FINAL LEVEL",text:"The intergalactic council announced that Earth would host the universe's first championship for competitive hide and seek featuring robots aliens wizards and one extremely determined goldfish",words:26,level:10},
-{category:"FINAL LEVEL",text:"A retired pirate captain opened a floating restaurant where the menu changes every hour and the chef is a highly trained octopus with an impressive collection of tiny hats",words:29,level:10},
-{category:"FINAL LEVEL",text:"The ancient observatory revealed a secret message from a distant planet asking humanity to send its finest collection of jokes and the recipe for perfectly crispy waffles",words:27,level:10},
-{category:"FINAL LEVEL",text:"During the annual festival the town's mechanical parade dragon escaped from its display and accidentally led the marching band through a maze of extremely confused garden gnomes",words:27,level:10},
-{category:"FINAL LEVEL",text:"A brilliant young inventor created a machine that translates dreams into detailed treasure maps but unfortunately it only works when someone nearby is humming a sea shanty",words:27,level:10},
-{category:"FINAL LEVEL",text:"The final challenge required the contestants to cross the enchanted forest deliver a birthday cake to the moon and return before the royal orchestra finished playing its longest song",words:29,level:10}
-];
-let deck=[],round=0,stream=null,recorder=null,chunks=[],recordedBlob=null,originalUrl=null,reverseBuffer=null,reverseSource=null,originalAudio=null,recording=false,recognition=null,transcript='',recStart=0,recTimer=null,mediaContext=null;
-let recognitionAvailable=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
-let scores=[],currentPrompt=null,discardRecording=false;
-const wave=$('wavebox');
-for(let i=0;i<35;i++){const b=document.createElement('span');wave.appendChild(b)}
-function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
-function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function reverseWords(text){const punctuation=(text.match(/[.!?]+$/)||[''])[0];const body=text.trim().replace(/[.!?]+$/,'');return body.split(/\s+/).reverse().map(word=>Array.from(word).reverse().join('')).join(' ')+punctuation}
-function makePronunciationHint(text){return text.replace(/[.!?]/g,'').split(/\s+/).map(word=>{const chunks=word.match(/[^aeiouy]*[aeiouy]+|[^aeiouy]+$/gi)||[word];return chunks.map((part,i)=>i===chunks.length-1&&part.length>1?part.slice(0,-1)+'·':part).join('-')}).join('   ')}
-function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2400)}
-function updateProgress(){$('roundLabel').textContent='CHALLENGE '+(round+1)+' OF 100';$('progressFill').style.width=(round/100*100)+'%'}
-function stopTracks(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
-function clearAudio(){if(originalAudio){originalAudio.pause();originalAudio=null}if(reverseSource){try{reverseSource.stop()}catch(e){}reverseSource=null}if(originalUrl){URL.revokeObjectURL(originalUrl);originalUrl=null}reverseBuffer=null}
-function resetAttempt(){if(recording){discardRecording=true;stopRecording(false)}clearAudio();recordedBlob=null;chunks=[];transcript='';$('results').classList.remove('show');$('nextWrap').classList.remove('show');$('recordActions').style.display='flex';$('recordBtn').disabled=false;$('recordBtn').classList.remove('recording');$('recordText').textContent='Start recording';$('status').textContent='Allow microphone access when your browser asks.';wave.classList.remove('live');$('scoreChip').textContent='Attempt saved';$('scoreNote').textContent='The reversed recording should sound like the original sentence. Compare them and see how close you got.';$('playReverseBtn').disabled=false;$('playReverseBtn').style.opacity='1'}
-function startGame(){deck=Array.from({length:10},(_,i)=>shuffle(prompts.filter(p=>p.level===i+1))).flat();round=0;scores=[];showScreen('game');loadRound()}
-function loadRound(){resetAttempt();currentPrompt=deck[round];$('category').textContent=currentPrompt.category;$('prompt').textContent=currentPrompt.text;$('promptMeta').textContent='Challenge '+(round+1)+' · Level '+Math.ceil((round+1)/10);$('pronunciationHint').textContent='Approximate pronunciation: '+makePronunciationHint(reverseWords(currentPrompt.text));$('answerText').textContent=reverseWords(currentPrompt.text);updateProgress();$('nextBtn').textContent=round===99?'See results →':'Next sentence →'}
-async function startRecording(){
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){$('status').textContent='Recording is not supported in this browser. Try a recent version of Chrome.';return}
- try{
-  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-  chunks=[];transcript='';
-  const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
-  recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
-  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  recorder.onstop=async()=>{if(discardRecording){discardRecording=false;stopTracks();return}recordedBlob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});stopTracks();await prepareReveal()};
-  recorder.start(100);recording=true;recStart=Date.now();$('recordBtn').classList.add('recording');$('recordText').textContent='Stop recording';$('status').textContent='Recording… say your backwards sentence!';wave.classList.add('live');startRecognition();
-  recTimer=setInterval(()=>{const elapsed=Math.floor((Date.now()-recStart)/1000);$('status').textContent='Recording · '+elapsed+'s · Press stop when you finish';const bars=wave.querySelectorAll('span');bars.forEach((b,i)=>b.style.height=(7+Math.random()*34)+'px')},140);
- }catch(err){stopTracks();$('status').textContent=err&&err.name==='NotAllowedError'?'Microphone permission was blocked. Allow it in your browser settings, then try again.':'Could not start the microphone. Check that it is connected and try again.'}
-}
-function startRecognition(){
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
- try{recognition=new SR();recognition.lang='en-US';recognition.continuous=true;recognition.interimResults=true;recognition.onresult=e=>{let out='';for(let i=0;i<e.results.length;i++)out+=e.results[i][0].transcript+' ';transcript=out.trim()};recognition.onerror=()=>{};recognition.start()}catch(e){recognition=null}
-}
-function stopRecognition(){if(recognition){try{recognition.stop()}catch(e){}recognition=null}}
-function stopRecording(showStatus=true){if(!recording)return;recording=false;clearInterval(recTimer);recTimer=null;stopRecognition();if(recorder&&recorder.state!=='inactive'){try{recorder.stop()}catch(e){stopTracks()}}$('recordBtn').classList.remove('recording');$('recordText').textContent='Start recording';$('recordBtn').disabled=true;wave.classList.remove('live');if(showStatus)$('status').textContent='Finishing your recording…'}
-async function prepareReveal(){
- $('status').textContent='Preparing the backwards replay…';
- if(!recordedBlob||!recordedBlob.size){$('status').textContent='That recording was empty. Try again.';$('recordBtn').disabled=false;return}
- try{
-  originalUrl=URL.createObjectURL(recordedBlob);
-  originalAudio=new Audio(originalUrl);
-  const AC=window.AudioContext||window.webkitAudioContext;
-  if(!AC)throw new Error('Audio playback is not supported');
-  if(!mediaContext)mediaContext=new AC();
-  if(mediaContext.state==='suspended')await mediaContext.resume();
-  const bytes=await recordedBlob.arrayBuffer();
-  const decoded=await mediaContext.decodeAudioData(bytes.slice(0));
-  const reversed=mediaContext.createBuffer(decoded.numberOfChannels,decoded.length,decoded.sampleRate);
-  for(let ch=0;ch<decoded.numberOfChannels;ch++){const src=decoded.getChannelData(ch),dst=reversed.getChannelData(ch);for(let i=0,j=src.length-1;i<src.length;i++,j--)dst[i]=src[j]}
-  reverseBuffer=reversed;
-  $('status').textContent='Your recording is ready. Time for the reveal.';
-  $('results').classList.add('show');$('nextWrap').classList.add('show');$('recordActions').style.display='none';
-  evaluateAttempt();
- }catch(err){
-  $('status').textContent='Your recording is saved, but this browser could not reverse the audio. You can still replay the original.';
-  $('results').classList.add('show');$('nextWrap').classList.add('show');$('recordActions').style.display='none';
-  $('playReverseBtn').disabled=true;$('playReverseBtn').style.opacity='.45';$('scoreChip').textContent='Self-check';$('scoreNote').textContent='Audio reversal was unavailable in this browser. Compare your attempt with the backwards answer and rate yourself.';
- }
-}
-function normalize(s){return s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim()}
-function characterDistance(a,b){const aa=normalize(a).replace(/\\s/g,''),bb=normalize(b).replace(/\\s/g,'');if(!aa.length||!bb.length)return Math.max(aa.length,bb.length);let prev=Array.from({length:bb.length+1},(_,i)=>i);for(let i=1;i<=aa.length;i++){const cur=[i];for(let j=1;j<=bb.length;j++)cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(aa[i-1]===bb[j-1]?0:1));prev=cur}return prev[bb.length]}
-function similarity(a,b){const aa=normalize(a).replace(/\\s/g,''),bb=normalize(b).replace(/\\s/g,'');if(!aa.length||!bb.length)return 0;return Math.max(0,Math.round((1-characterDistance(aa,bb)/Math.max(aa.length,bb.length))*100))}
-function evaluateAttempt(){
- const expected=reverseWords(currentPrompt.text);
- if(transcript&&recognitionAvailable){
-  const wordOrderOnly=currentPrompt.text.trim().split(/\\s+/).reverse().join(' ');
-  const pct=Math.max(similarity(transcript,expected),similarity(transcript,wordOrderOnly));
-  $('scoreChip').textContent=pct+'% estimated match';
-  $('scoreNote').textContent='Estimated from speech recognition using letter-level similarity, so partial matches count. Backwards speech is difficult for automatic transcription; the reversed playback is still the best way to judge it.';
-  scores.push(pct);
- }else{$('scoreChip').textContent='Self-check';$('scoreNote').textContent='Automatic speech recognition did not return a transcript. Listen to the reversed recording and compare it with the original sentence to judge your attempt.';scores.push(null)}
-}
-async function playReverse(){
- if(!reverseBuffer)return;
- try{if(mediaContext.state==='suspended')await mediaContext.resume();if(reverseSource){try{reverseSource.stop()}catch(e){}}reverseSource=mediaContext.createBufferSource();reverseSource.buffer=reverseBuffer;reverseSource.connect(mediaContext.destination);reverseSource.start();$('status').textContent='Playing your backwards recording…'}catch(e){toast('Could not play the reversed audio')}
-}
-function playOriginal(){if(!originalAudio)return;originalAudio.currentTime=0;originalAudio.play().catch(()=>toast('Could not play the original recording'))}
-function retry(){resetAttempt()}
-function next(){clearAudio();if(round<99){round++;loadRound()}else finishGame()}
-function finishGame(){stopTracks();$('progressFill').style.width='100%';const rated=scores.filter(x=>typeof x==='number');$('finishCount').textContent=rated.length?Math.round(rated.reduce((a,b)=>a+b,0)/rated.length)+'%':'100 / 100';$('finishMessage').textContent='All 100 challenges complete';showScreen('finish');confetti()}
-function confetti(){const colors=['#ff8b7e','#ffd76e','#9cdbc5','#9fc9f2','#c7b2f5'];for(let i=0;i<65;i++){const el=document.createElement('i');el.className='confetti';el.style.left=Math.random()*100+'vw';el.style.background=colors[i%colors.length];el.style.setProperty('--dur',(3+Math.random()*3)+'s');el.style.setProperty('--rot',Math.random()*180+'deg');el.style.setProperty('--drift',(Math.random()*180-90)+'px');document.body.appendChild(el);setTimeout(()=>el.remove(),6500)}}
-$('startBtn').addEventListener('click',startGame);$('homeBtn').addEventListener('click',()=>{if(recording){discardRecording=true;stopRecording(false)}stopTracks();clearAudio();showScreen('home')});
-$('recordBtn').addEventListener('click',()=>recording?stopRecording():startRecording());
-$('skipBtn').addEventListener('click',()=>{if(recording){discardRecording=true;stopRecording(false)}stopTracks();clearAudio();if(round<99){round++;loadRound()}else finishGame()});
-$('playReverseBtn').addEventListener('click',playReverse);$('playOriginalBtn').addEventListener('click',playOriginal);$('retryBtn').addEventListener('click',retry);$('nextBtn').addEventListener('click',next);$('againBtn').addEventListener('click',startGame);
-window.addEventListener('pagehide',()=>{stopTracks();if(mediaContext)mediaContext.close()});
-})();
-</script>
+<footer class="footer"><span>JaG · Joy and Gibbering</span><span>MIC · CAMERA</span></footer>
+</main>
 </body>
 </html>
