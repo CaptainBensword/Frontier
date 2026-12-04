@@ -344,11 +344,17 @@ async function prepareReveal(){
  }
 }
 function normalize(s){return s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim()}
-function distance(a,b){const aa=normalize(a).split(' '),bb=normalize(b).split(' ');if(!aa[0])return bb.length;let prev=Array.from({length:bb.length+1},(_,i)=>i);for(let i=1;i<=aa.length;i++){let cur=[i];for(let j=1;j<=bb.length;j++)cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(aa[i-1]===bb[j-1]?0:1));prev=cur}return prev[bb.length]}
+function characterDistance(a,b){const aa=normalize(a).replace(/\\s/g,''),bb=normalize(b).replace(/\\s/g,'');if(!aa.length||!bb.length)return Math.max(aa.length,bb.length);let prev=Array.from({length:bb.length+1},(_,i)=>i);for(let i=1;i<=aa.length;i++){const cur=[i];for(let j=1;j<=bb.length;j++)cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(aa[i-1]===bb[j-1]?0:1));prev=cur}return prev[bb.length]}
+function similarity(a,b){const aa=normalize(a).replace(/\\s/g,''),bb=normalize(b).replace(/\\s/g,'');if(!aa.length||!bb.length)return 0;return Math.max(0,Math.round((1-characterDistance(aa,bb)/Math.max(aa.length,bb.length))*100))}
 function evaluateAttempt(){
  const expected=reverseWords(currentPrompt.text);
- if(transcript&&recognitionAvailable){const d=distance(transcript,expected),n=Math.max(expected.split(' ').length,normalize(transcript).split(' ').length,1),pct=Math.max(0,Math.round((1-d/n)*100));$('scoreChip').textContent=pct+'% speech match';$('scoreNote').textContent='Estimated from your microphone transcript. Speech recognition can mishear backwards words, so use the replay as the real judge.';scores.push(pct)}
- else{$('scoreChip').textContent='Your own rating';$('scoreNote').textContent='Speech scoring is not available here. Listen to the reversed recording and compare it with the original sentence to judge your attempt.';scores.push(null)}
+ if(transcript&&recognitionAvailable){
+  const wordOrderOnly=currentPrompt.text.trim().split(/\\s+/).reverse().join(' ');
+  const pct=Math.max(similarity(transcript,expected),similarity(transcript,wordOrderOnly));
+  $('scoreChip').textContent=pct+'% estimated match';
+  $('scoreNote').textContent='Estimated from speech recognition using letter-level similarity, so partial matches count. Backwards speech is difficult for automatic transcription; the reversed playback is still the best way to judge it.';
+  scores.push(pct);
+ }else{$('scoreChip').textContent='Self-check';$('scoreNote').textContent='Automatic speech recognition did not return a transcript. Listen to the reversed recording and compare it with the original sentence to judge your attempt.';scores.push(null)}
 }
 async function playReverse(){
  if(!reverseBuffer)return;
