@@ -283,7 +283,6 @@ async function enableCamera(){
     $('stageBadge').classList.add('live');
     setStatus('Ready. Change the settings, then start your scan.');
     clearScan();
-    paintLive();
   } catch (error) {
     stream = null;
     $('cameraBtn').disabled = false;
