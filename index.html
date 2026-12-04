@@ -168,7 +168,7 @@ h1 span{color:var(--coral)}
   <div class="end-card">
     <div class="trophy">🏆</div>
     <h2>That's a wrap!</h2>
-    <p>You made it through all five sentences. Nicely done.</p>
+    <p>You made it through all 100 challenges.</p>
     <div class="end-score" id="finishCount">5 / 5</div>
     <p id="finishMessage">Every attempt deserves a replay.</p>
     <button class="primary" id="againBtn">Play another set ↻</button>
@@ -297,7 +297,7 @@ function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show')
 function updateProgress(){$('roundLabel').textContent='CHALLENGE '+(round+1)+' OF 100';$('progressFill').style.width=(round/100*100)+'%'}
 function stopTracks(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
 function clearAudio(){if(originalAudio){originalAudio.pause();originalAudio=null}if(reverseSource){try{reverseSource.stop()}catch(e){}reverseSource=null}if(originalUrl){URL.revokeObjectURL(originalUrl);originalUrl=null}reverseBuffer=null}
-function resetAttempt(){if(recording){discardRecording=true;stopRecording(false)}clearAudio();recordedBlob=null;chunks=[];transcript='';$('results').classList.remove('show');$('nextWrap').classList.remove('show');$('recordActions').style.display='flex';$('recordBtn').disabled=false;$('recordBtn').classList.remove('recording');$('recordText').textContent='Start recording';$('status').textContent='Allow microphone access when your browser asks.';wave.classList.remove('live');$('scoreChip').textContent='Attempt saved';$('scoreNote').textContent='The reversed recording should sound like the original sentence. Compare them and see how close you got.'}
+function resetAttempt(){if(recording){discardRecording=true;stopRecording(false)}clearAudio();recordedBlob=null;chunks=[];transcript='';$('results').classList.remove('show');$('nextWrap').classList.remove('show');$('recordActions').style.display='flex';$('recordBtn').disabled=false;$('recordBtn').classList.remove('recording');$('recordText').textContent='Start recording';$('status').textContent='Allow microphone access when your browser asks.';wave.classList.remove('live');$('scoreChip').textContent='Attempt saved';$('scoreNote').textContent='The reversed recording should sound like the original sentence. Compare them and see how close you got.';$('playReverseBtn').disabled=false;$('playReverseBtn').style.opacity='1'}
 function startGame(){deck=Array.from({length:10},(_,i)=>shuffle(prompts.filter(p=>p.level===i+1))).flat();round=0;scores=[];showScreen('game');loadRound()}
 function loadRound(){resetAttempt();currentPrompt=deck[round];$('category').textContent=currentPrompt.category;$('prompt').textContent=currentPrompt.text;$('promptMeta').textContent='Challenge '+(round+1)+' · Level '+Math.ceil((round+1)/10);$('pronunciationHint').textContent='Approximate pronunciation: '+makePronunciationHint(reverseWords(currentPrompt.text));$('answerText').textContent=reverseWords(currentPrompt.text);updateProgress();$('nextBtn').textContent=round===99?'See results →':'Next sentence →'}
 async function startRecording(){
@@ -361,7 +361,7 @@ function finishGame(){stopTracks();$('progressFill').style.width='100%';const ra
 function confetti(){const colors=['#ff8b7e','#ffd76e','#9cdbc5','#9fc9f2','#c7b2f5'];for(let i=0;i<65;i++){const el=document.createElement('i');el.className='confetti';el.style.left=Math.random()*100+'vw';el.style.background=colors[i%colors.length];el.style.setProperty('--dur',(3+Math.random()*3)+'s');el.style.setProperty('--rot',Math.random()*180+'deg');el.style.setProperty('--drift',(Math.random()*180-90)+'px');document.body.appendChild(el);setTimeout(()=>el.remove(),6500)}}
 $('startBtn').addEventListener('click',startGame);$('homeBtn').addEventListener('click',()=>{if(recording){discardRecording=true;stopRecording(false)}stopTracks();clearAudio();showScreen('home')});
 $('recordBtn').addEventListener('click',()=>recording?stopRecording():startRecording());
-$('skipBtn').addEventListener('click',()=>{if(recording){discardRecording=true;stopRecording(false)}stopTracks();clearAudio();if(round<4){round++;loadRound()}else finishGame()});
+$('skipBtn').addEventListener('click',()=>{if(recording){discardRecording=true;stopRecording(false)}stopTracks();clearAudio();if(round<99){round++;loadRound()}else finishGame()});
 $('playReverseBtn').addEventListener('click',playReverse);$('playOriginalBtn').addEventListener('click',playOriginal);$('retryBtn').addEventListener('click',retry);$('nextBtn').addEventListener('click',next);$('againBtn').addEventListener('click',startGame);
 window.addEventListener('pagehide',()=>{stopTracks();if(mediaContext)mediaContext.close()});
 })();
