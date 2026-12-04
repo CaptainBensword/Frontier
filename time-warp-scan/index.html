@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fff8ef">
+<title>Time Warp Scan — JaG</title>
+<link rel="icon" type="image/png" href="../../assets/jag-logo.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&display=swap');
+:root{--ink:#252b37;--muted:#7c8290;--orange:#ee861f;--orange-dark:#d96d12;--blue:#48a9e6;--line:#ece7df;--paper:#fffaf3;--shadow:0 12px 35px rgba(54,57,70,.09)}
+*{box-sizing:border-box}html{min-height:100%;background:var(--paper)}body{margin:0;min-height:100vh;color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;background:radial-gradient(ellipse at 8% 0%,#fff0d8,transparent 32%),radial-gradient(ellipse at 95% 10%,#e6f3ff,transparent 34%),var(--paper)}button,select,input{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #88c9f1;outline-offset:3px}.shell{width:min(1100px,calc(100% - 32px));margin:auto;padding:19px 0 38px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:inherit}.brand img{width:51px;height:51px;object-fit:contain}.brand strong{display:block;font:700 22px Fredoka,sans-serif}.brand small{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.back{display:inline-flex;align-items:center;gap:8px;color:#737b8a;text-decoration:none;font-size:13px;font-weight:800;padding:10px 13px;border:1px solid var(--line);background:#fff;border-radius:12px}.heading{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:10px 2px 18px}.heading h1{font:700 clamp(34px,5vw,48px)/1 Fredoka,sans-serif;letter-spacing:-.035em;margin:0}.heading p{margin:7px 0 0;color:var(--muted);font-size:13px}.privacy{font-size:11px;color:#737b8a;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 12px;white-space:nowrap}.workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,.8fr);gap:17px;align-items:start}.preview-card,.settings-card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}.preview-card{padding:14px}.stage{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:15px;background:#20232b;display:grid;place-items:center}.stage canvas{display:block;width:100%;height:100%;object-fit:contain}.stage-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;padding:20px}.stage-empty .camera-mark{width:60px;height:60px;border-radius:19px;background:#ffffff18;display:grid;place-items:center;margin:0 auto 12px;font-size:28px}.stage-empty strong{display:block;font:600 23px Fredoka,sans-serif}.stage-empty span{display:block;font-size:12px;color:#d0d5df;margin-top:5px}.stage-badge{position:absolute;left:12px;top:12px;background:#171b24b8;color:white;border:1px solid #ffffff28;border-radius:999px;padding:7px 10px;font-size:10px;font-weight:800;letter-spacing:.1em;z-index:2}.stage-badge.live:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff6c65;margin-right:7px;vertical-align:1px}.preview-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.primary,.secondary{border:0;border-radius:12px;padding:12px 16px;font-size:13px;font-weight:800}.primary{background:var(--orange);color:white;box-shadow:0 4px 0 var(--orange-dark)}.primary:hover{background:#f39735}.primary:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}.secondary{background:#f7f7f5;color:#596171;border:1px solid #ecebe8}.secondary:disabled{opacity:.45;cursor:not-allowed}.status{min-height:19px;color:#7c8492;font-size:12px;margin:11px 2px 0;line-height:1.5}.settings-card{padding:20px}.settings-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.settings-head h2{font:600 23px Fredoka,sans-serif;margin:0}.setting{margin:0 0 20px}.setting:last-of-type{margin-bottom:14px}.setting-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:9px}.setting label,.setting-title{font-size:12px;font-weight:800;color:#4b5362}.setting output{font-size:11px;font-weight:800;color:#8c6a3f;background:#fff4df;padding:5px 8px;border-radius:8px;white-space:nowrap}.segmented{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.segmented button{border:1px solid #e9e6e0;background:#fff;border-radius:10px;padding:10px 8px;color:#667080;font-size:12px;font-weight:800}.segmented button[aria-pressed="true"]{background:#fff1df;border-color:#f4bf7d;color:#a65a12}.segmented button:disabled{opacity:.4;cursor:not-allowed}input[type=range]{width:100%;accent-color:var(--orange);cursor:pointer}.range-ends{display:flex;justify-content:space-between;color:#a0a4ad;font-size:10px;margin-top:3px}.select-wrap select{width:100%;border:1px solid #e9e6e0;border-radius:10px;background:#fff;color:#515a68;padding:10px 12px;font-size:12px;font-weight:700}.setting-note{font-size:10px;color:#a0a4ad;margin:6px 0 0;line-height:1.45}.scan-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:17px}.scan-actions .primary{grid-column:1/-1;padding:14px}.result-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}.download{display:none;text-decoration:none;text-align:center;background:#e8f5ff;color:#247eaf;border:1px solid #cde7f8;border-radius:11px;padding:11px 14px;font-size:12px;font-weight:800}.download.show{display:inline-block}.helper{font-size:11px;line-height:1.55;color:#989eaa;margin:15px 2px 0}.camera-source{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.footer{display:flex;justify-content:space-between;gap:12px;margin:17px 3px 0;color:#9da2ac;font-size:10px}.footer strong{letter-spacing:.1em}
+@media(max-width:800px){.workspace{grid-template-columns:1fr}.settings-card{order:2}.heading{align-items:start;flex-direction:column}.privacy{white-space:normal}.shell{width:min(100% - 20px,650px);padding-top:13px}.preview-card{padding:10px}.settings-card{padding:17px}.topbar{margin-bottom:13px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="topbar"><a class="brand" href="../../" aria-label="Back to JaG"><img src="../../assets/jag-logo.png" alt=""><span><strong>JaG</strong><small>Joy and Gibbering</small></span></a><a class="back" href="../../">← All games</a></header>
+<section class="heading"><div><h1>Time Warp Scan</h1><p>Move while the line passes and freeze each moment</p></div><div class="privacy">Camera stays on this device</div></section>
+<section class="workspace" aria-label="Time Warp Scan workspace">
+  <div class="preview-card">
+    <div class="stage" id="stage">
+      <canvas id="viewCanvas" width="1280" height="720" aria-label="Live camera preview and scanned image"></canvas>
+      <div class="stage-empty" id="emptyState"><div><div class="camera-mark">▣</div><strong>Camera preview</strong><span>Allow camera access to get started</span></div></div>
+      <div class="stage-badge" id="stageBadge">CAMERA OFF</div>
+    </div>
+    <video id="camera" class="camera-source" playsinline muted></video>
+    <div class="preview-actions"><button class="primary" id="cameraBtn">Enable camera</button><button class="secondary" id="resetBtn" disabled>Reset scan</button></div>
+    <div class="status" id="status" role="status" aria-live="polite">Your camera is only used for the scan. Nothing is uploaded.</div>
+    <div class="result-actions"><a class="download" id="imageDownload" download="jag-time-warp.png">Save image</a><a class="download" id="videoDownload" download="jag-time-warp.webm">Save video</a></div>
+  </div>
+  <aside class="settings-card">
+    <div class="settings-head"><h2>Scan settings</h2></div>
+    <div class="setting"><div class="setting-top"><span class="setting-title">Scan lines</span></div><div class="segmented" role="group" aria-label="Number of scan lines"><button type="button" id="oneLine" aria-pressed="true">One line</button><button type="button" id="twoLines" aria-pressed="false">Two lines</button></div><p class="setting-note" id="lineNote">One line moves from left to right</p></div>
+    <div class="setting"><div class="setting-top"><label for="speed">Scan speed</label><output id="speedValue" for="speed">6 seconds</output></div><input id="speed" type="range" min="3" max="12" step="1" value="6"><div class="range-ends"><span>Fast</span><span>Slow</span></div></div>
+    <div class="setting"><div class="setting-top"><label for="barSize">Bar size</label><output id="barValue" for="barSize">8 px</output></div><input id="barSize" type="range" min="2" max="28" step="1" value="8"><div class="range-ends"><span>Thin</span><span>Thick</span></div></div>
+    <div class="setting"><div class="setting-top"><label for="delay">Start delay</label></div><div class="select-wrap"><select id="delay"><option value="0">No delay</option><option value="3">3 seconds</option><option value="5">5 seconds</option></select></div><p class="setting-note">A little time to get into position before the scan begins</p></div>
+    <div class="scan-actions"><button class="primary" id="scanBtn" disabled>Start scan</button><button class="secondary" id="flipBtn" disabled>Flip camera</button><button class="secondary" id="stopBtn" disabled>Stop</button></div>
+    <p class="helper">Tip: set your pose before the line reaches you. The two-line option starts at both edges and meets in the middle.</p>
+  </aside>
+</section>
+<footer class="footer"><span>JaG · Time Warp Scan</span><strong>CLASSIC SCAN</strong></footer>
+</main>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const video = $('camera');
+const canvas = $('viewCanvas');
+const view = canvas.getContext('2d', {alpha:false, desynchronized:true});
+const frozenCanvas = document.createElement('canvas');
+const frozen = frozenCanvas.getContext('2d');
+const sourceCanvas = document.createElement('canvas');
+const source = sourceCanvas.getContext('2d');
+let stream = null;
+let raf = 0;
+let scanning = false;
+let finished = false;
+let count = 1;
+let flip = true;
+let startAt = 0;
+let delayMs = 0;
+let durationMs = 6000;
+let previousLeft = 0;
+let previousRight = 0;
+let recorder = null;
+let recordingChunks = [];
+let videoUrl = null;
+let imageUrl = null;
+let videoStream = null;
+let lineWidth = 8;
+let cameraBusy = false;
+
+function setStatus(message){ $('status').textContent = message; }
+function resizeCanvases(){
+  const vw = video.videoWidth || 1280;
+  const vh = video.videoHeight || 720;
+  const scale = Math.min(1, 1280 / vw);
+  const w = Math.max(480, Math.round(vw * scale));
+  const h = Math.round(vh * (w / vw));
+  [canvas, frozenCanvas, sourceCanvas].forEach(c => { c.width = w; c.height = h; });
+  view.imageSmoothingEnabled = true;
+  frozen.imageSmoothingEnabled = true;
+  source.imageSmoothingEnabled = true;
+}
+function drawMirrored(ctx){
+  const w = canvas.width, h = canvas.height;
+  ctx.save();
+  if (flip) { ctx.translate(w,0); ctx.scale(-1,1); }
+  ctx.drawImage(video,0,0,w,h);
+  ctx.restore();
+}
+function clearResultLinks(){
+  if (imageUrl) { URL.revokeObjectURL(imageUrl); imageUrl = null; }
+  $('imageDownload').classList.remove('show');
+  if (videoUrl) { URL.revokeObjectURL(videoUrl); videoUrl = null; }
+  $('videoDownload').classList.remove('show');
+  $('videoDownload').removeAttribute('href');
+}
+function clearScan(){
+  scanning = false;
+  finished = false;
+  cancelAnimationFrame(raf);
+  frozen.clearRect(0,0,frozenCanvas.width,frozenCanvas.height);
+  clearResultLinks();
+  $('resetBtn').disabled = !stream;
+  $('scanBtn').disabled = !stream;
+  $('stopBtn').disabled = true;
+  $('stageBadge').textContent = stream ? 'LIVE PREVIEW' : 'CAMERA OFF';
+  $('stageBadge').classList.toggle('live',!!stream);
+  if (stream) { paintLive(); setStatus('Ready when you are.'); }
+}
+function paintLive(){
+  if (!stream || finished || scanning) return;
+  drawMirrored(view);
+  raf = requestAnimationFrame(paintLive);
+}
+function drawScanLine(x){
+  const w = canvas.width, h = canvas.height;
+  const half = lineWidth / 2;
+  view.save();
+  view.shadowColor = '#38b7ff';
+  view.shadowBlur = Math.max(8,lineWidth * 1.4);
+  view.fillStyle = '#69cbff';
+  view.fillRect(Math.max(0,x-half),0,Math.min(lineWidth,w),h);
+  view.shadowBlur = 0;
+  view.fillStyle = 'rgba(255,255,255,.9)';
+  view.fillRect(Math.max(0,x-1),0,Math.min(2,w),h);
+  view.restore();
+}
+function captureStrip(a,b){
+  const left = Math.max(0,Math.floor(Math.min(a,b)));
+  const right = Math.min(canvas.width,Math.ceil(Math.max(a,b)));
+  const width = right-left;
+  if (width <= 0) return;
+  frozen.drawImage(sourceCanvas,left,0,width,canvas.height,left,0,width,canvas.height);
+}
+function renderComposite(linePositions=[]){
+  drawMirrored(view);
+  view.drawImage(frozenCanvas,0,0);
+  linePositions.forEach(drawScanLine);
+}
+function beginRecording(){
+  if (!canvas.captureStream || !window.MediaRecorder) return;
+  try {
+    videoStream = canvas.captureStream(30);
+    const mime = ['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(type => MediaRecorder.isTypeSupported(type));
+    recorder = new MediaRecorder(videoStream,mime ? {mimeType:mime} : undefined);
+    recordingChunks = [];
+    recorder.ondataavailable = event => { if (event.data && event.data.size) recordingChunks.push(event.data); };
+    recorder.onstop = () => {
+      if (videoStream) { videoStream.getTracks().forEach(track => track.stop()); videoStream = null; }
+      if (!recordingChunks.length) return;
+      const blob = new Blob(recordingChunks,{type:recorder.mimeType || 'video/webm'});
+      if (videoUrl) URL.revokeObjectURL(videoUrl);
+      videoUrl = URL.createObjectURL(blob);
+      $('videoDownload').href = videoUrl;
+      $('videoDownload').classList.add('show');
+    };
+    recorder.start(250);
+  } catch (error) {
+    recorder = null;
+    setStatus('The scan will work, but video export is not supported by this browser.');
+  }
+}
+function endRecording(){
+  if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (error) {} }
+  else if (videoStream) { videoStream.getTracks().forEach(track => track.stop()); videoStream = null; }
+}
+function finishScan(){
+  scanning = false;
+  finished = true;
+  view.clearRect(0,0,canvas.width,canvas.height);
+  view.drawImage(frozenCanvas,0,0);
+  $('stageBadge').textContent = 'SCAN COMPLETE';
+  $('stageBadge').classList.remove('live');
+  $('scanBtn').disabled = true;
+  $('stopBtn').disabled = true;
+  $('resetBtn').disabled = false;
+  canvas.toBlob(blob => {
+    if (!blob) return;
+    imageUrl = URL.createObjectURL(blob);
+    $('imageDownload').href = imageUrl;
+    $('imageDownload').classList.add('show');
+  },'image/png');
+  endRecording();
+  setStatus('Done. Save the image or the scan video.');
+}
+function tick(now){
+  if (!scanning) return;
+  if (now < startAt) {
+    const seconds = Math.max(1,Math.ceil((startAt-now)/1000));
+    renderComposite([]);
+    setStatus('Starting in '+seconds+'…');
+    raf = requestAnimationFrame(tick);
+    return;
+  }
+  if (!tick.started) tick.started = now;
+  const progress = Math.min(1,(now-tick.started)/durationMs);
+  source.save();
+  if (flip) { source.translate(sourceCanvas.width,0); source.scale(-1,1); }
+  source.drawImage(video,0,0,sourceCanvas.width,sourceCanvas.height);
+  source.restore();
+  const w = canvas.width;
+  let lines = [];
+  if (count === 1) {
+    const x = progress*w;
+    captureStrip(previousLeft,x);
+    previousLeft = x;
+    lines = [x];
+  } else {
+    const left = progress*w/2;
+    const right = w-progress*w/2;
+    captureStrip(previousLeft,left);
+    captureStrip(right,previousRight);
+    previousLeft = left;
+    previousRight = right;
+    lines = [left,right];
+  }
+  renderComposite(lines);
+  if (progress >= 1) {
+    tick.started = 0;
+    finishScan();
+    return;
+  }
+  raf = requestAnimationFrame(tick);
+}
+function startScan(){
+  if (!stream || scanning || cameraBusy) return;
+  clearScan();
+  count = $('twoLines').getAttribute('aria-pressed') === 'true' ? 2 : 1;
+  durationMs = Number($('speed').value)*1000;
+  lineWidth = Number($('barSize').value);
+  delayMs = Number($('delay').value)*1000;
+  previousLeft = 0;
+  previousRight = canvas.width;
+  scanning = true;
+  finished = false;
+  tick.started = 0;
+  startAt = performance.now() + delayMs;
+  $('scanBtn').disabled = true;
+  $('stopBtn').disabled = false;
+  $('resetBtn').disabled = true;
+  clearResultLinks();
+  beginRecording();
+  if (delayMs) setStatus('Get ready…'); else setStatus('Scanning…');
+  raf = requestAnimationFrame(tick);
+}
+function stopScan(){
+  if (!scanning) return;
+  scanning = false;
+  cancelAnimationFrame(raf);
+  endRecording();
+  $('scanBtn').disabled = false;
+  $('stopBtn').disabled = true;
+  $('resetBtn').disabled = false;
+  $('stageBadge').textContent = 'SCAN STOPPED';
+  $('stageBadge').classList.remove('live');
+  setStatus('Scan stopped. Reset to try again.');
+}
+async function enableCamera(){
+  if (cameraBusy) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setStatus('Camera access needs a secure connection. Open JaG over HTTPS in a recent browser.');
+    return;
+  }
+  cameraBusy = true;
+  $('cameraBtn').disabled = true;
+  setStatus('Waiting for camera permission…');
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:flip?'user':'environment',width:{ideal:1280},height:{ideal:720}},audio:false});
+    video.srcObject = stream;
+    await video.play();
+    resizeCanvases();
+    $('emptyState').style.display = 'none';
+    $('cameraBtn').textContent = 'Camera on';
+    $('cameraBtn').disabled = true;
+    $('scanBtn').disabled = false;
+    $('flipBtn').disabled = false;
+    $('resetBtn').disabled = false;
+    $('stageBadge').textContent = 'LIVE PREVIEW';
+    $('stageBadge').classList.add('live');
+    setStatus('Ready. Change the settings, then start your scan.');
+    clearScan();
+    paintLive();
+  } catch (error) {
+    stream = null;
+    $('cameraBtn').disabled = false;
+    setStatus(error && error.name === 'NotAllowedError' ? 'Camera permission was blocked. Allow it in your browser settings, then try again.' : 'Could not start the camera. Check that it is connected and try again.');
+  } finally { cameraBusy = false; }
+}
+async function flipCamera(){
+  if (!stream) return;
+  flip = !flip;
+  stream.getTracks().forEach(track=>track.stop());
+  stream = null;
+  clearScan();
+  $('cameraBtn').disabled = false;
+  $('cameraBtn').textContent = 'Switching…';
+  await enableCamera();
+}
+function updateSettings(){
+  $('speedValue').textContent = $('speed').value+' seconds';
+  $('barValue').textContent = $('barSize').value+' px';
+}
+function setLineCount(value){
+  $('oneLine').setAttribute('aria-pressed',String(value===1));
+  $('twoLines').setAttribute('aria-pressed',String(value===2));
+  $('lineNote').textContent = value===1 ? 'One line moves from left to right' : 'Two lines move inward from both edges';
+}
+$('cameraBtn').addEventListener('click',enableCamera);
+$('scanBtn').addEventListener('click',startScan);
+$('stopBtn').addEventListener('click',stopScan);
+$('resetBtn').addEventListener('click',clearScan);
+$('flipBtn').addEventListener('click',flipCamera);
+$('oneLine').addEventListener('click',()=>setLineCount(1));
+$('twoLines').addEventListener('click',()=>setLineCount(2));
+$('speed').addEventListener('input',updateSettings);
+$('barSize').addEventListener('input',updateSettings);
+window.addEventListener('pagehide',()=>{cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(track=>track.stop());if(videoStream)videoStream.getTracks().forEach(track=>track.stop());});
+updateSettings();
+})();
+</script>
+</body>
+</html>
